@@ -62,7 +62,7 @@ slice-00  (Project Setup)
 ## Recommended Implementation Order
 
 [x] **slice-00** — Project Setup
-[] **slice-01** — Database & Models
+[x] **slice-01** — Database & Models
 [] **slice-02** + **slice-03** — Settings API + App Shell (parallel)
 [] **slice-04** + **slice-05** — Settings Page + Job Scraper (parallel)
 [] **slice-06** — Tailor Form
