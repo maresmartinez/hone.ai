@@ -64,7 +64,7 @@ slice-00  (Project Setup)
 [x] **slice-00** — Project Setup
 [x] **slice-01** — Database & Models
 [x] **slice-02** — Settings API
-[] **slice-03** — App Shell
+[x] **slice-03** — App Shell
 [] **slice-04** + **slice-05** — Settings Page + Job Scraper (parallel)
 [] **slice-06** — Tailor Form
 [] **slice-07** — LLM Tailoring

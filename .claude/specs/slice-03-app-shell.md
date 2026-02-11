@@ -131,11 +131,11 @@ export const api = {
 
 ## Acceptance Criteria
 
-- [ ] Sidebar renders with Tailor, History, and Settings links
-- [ ] Clicking nav links navigates to the correct page
-- [ ] Active link is visually distinguished
-- [ ] Dark mode toggle works and persists preference
-- [ ] Mobile hamburger menu works at `md:` breakpoint
-- [ ] TanStack Query provider wraps the app
-- [ ] API client utility is functional
-- [ ] All frontend tests pass
+- [x] Sidebar renders with Tailor, History, and Settings links
+- [x] Clicking nav links navigates to the correct page
+- [x] Active link is visually distinguished
+- [x] Dark mode toggle works and persists preference
+- [x] Mobile hamburger menu works at `md:` breakpoint
+- [x] TanStack Query provider wraps the app
+- [x] API client utility is functional
+- [x] All frontend tests pass
