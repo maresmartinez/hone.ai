@@ -103,11 +103,11 @@ export interface ScrapeResult {
 
 ## Acceptance Criteria
 
-- [ ] Two-column layout on desktop, stacked on mobile
-- [ ] Resume textarea accepts and displays text input
-- [ ] Tabs switch between Paste and From URL
-- [ ] URL fetch calls the job scraper API
-- [ ] Successful scrape populates the job description textarea
-- [ ] Fetch errors display as toasts
-- [ ] Submit button disabled until both fields populated
-- [ ] All frontend tests pass
+- [x] Two-column layout on desktop, stacked on mobile
+- [x] Resume textarea accepts and displays text input
+- [x] Tabs switch between Paste and From URL
+- [x] URL fetch calls the job scraper API
+- [x] Successful scrape populates the job description textarea
+- [x] Fetch errors display as toasts
+- [x] Submit button disabled until both fields populated
+- [x] All frontend tests pass
