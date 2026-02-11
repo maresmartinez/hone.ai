@@ -41,7 +41,7 @@ RSpec.describe TailoringSession, type: :model do
         old = create(:tailoring_session, created_at: 2.days.ago)
         new_session = create(:tailoring_session, created_at: 1.day.ago)
 
-        expect(TailoringSession.recent).to eq([new_session, old])
+        expect(TailoringSession.recent).to eq([ new_session, old ])
       end
     end
 
@@ -51,7 +51,7 @@ RSpec.describe TailoringSession, type: :model do
         create(:tailoring_session) # pending
         create(:tailoring_session, :failed)
 
-        expect(TailoringSession.completed).to eq([completed])
+        expect(TailoringSession.completed).to eq([ completed ])
       end
     end
   end
