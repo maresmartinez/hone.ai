@@ -97,8 +97,8 @@ Use a plain method or a simple serializer in the controller — no need for a ge
 
 ## Acceptance Criteria
 
-- [ ] `GET /api/v1/settings` returns the singleton with masked key
-- [ ] `PATCH /api/v1/settings` updates and returns the updated record
-- [ ] API key is never returned in plaintext
-- [ ] Validation errors return 422 with error details
-- [ ] All request specs pass
+- [x] `GET /api/v1/settings` returns the singleton with masked key
+- [x] `PATCH /api/v1/settings` updates and returns the updated record
+- [x] API key is never returned in plaintext
+- [x] Validation errors return 422 with error details
+- [x] All request specs pass
