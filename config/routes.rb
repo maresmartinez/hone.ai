@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "health", to: "health#show"
       resource :settings, only: [ :show, :update ]
+      post "job_scraper", to: "job_scraper#create"
     end
   end
 end

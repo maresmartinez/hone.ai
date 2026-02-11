@@ -113,9 +113,9 @@ All HTTP calls stubbed with WebMock.
 
 ## Acceptance Criteria
 
-- [ ] Service extracts clean text from HTML pages
-- [ ] Semantic tag extraction (`<main>`, `<article>`) preferred
-- [ ] Script/style/nav/header/footer stripped
-- [ ] Error cases return structured error messages
-- [ ] API endpoint returns scraped text or error
-- [ ] All specs pass with WebMock (no real HTTP calls)
+- [x] Service extracts clean text from HTML pages
+- [x] Semantic tag extraction (`<main>`, `<article>`) preferred
+- [x] Script/style/nav/header/footer stripped
+- [x] Error cases return structured error messages
+- [x] API endpoint returns scraped text or error
+- [x] All specs pass with WebMock (no real HTTP calls)
