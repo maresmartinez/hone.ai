@@ -10,7 +10,9 @@
       "Bash(test:*)",
       "Bash(rbenv versions:*)",
       "Bash(asdf list:*)",
-      "Bash(mise list:*)"
+      "Bash(mise list:*)",
+      "Bash(export PATH=\"$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH\")",
+      "Bash(bin/rails db:encryption:init:*)"
     ]
   }
 }

@@ -10,8 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 0) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_11_022649) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "llm_settings", force: :cascade do |t|
+    t.text "api_key"
+    t.string "base_url"
+    t.datetime "created_at", null: false
+    t.string "model", default: "gpt-4o", null: false
+    t.string "provider", default: "openai", null: false
+    t.float "temperature", default: 0.7, null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "tailoring_sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.text "job_description", null: false
+    t.string "job_url"
+    t.string "model", null: false
+    t.text "original_resume", null: false
+    t.string "provider", null: false
+    t.integer "status", default: 0, null: false
+    t.text "tailored_resume"
+    t.datetime "updated_at", null: false
+  end
 end
