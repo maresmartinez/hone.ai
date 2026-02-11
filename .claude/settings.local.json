@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rails:*)",
+      "Bash(gem list:*)",
+      "Bash(node --version:*)",
+      "Bash(npm:*)",
+      "Bash(pg_isready:*)",
+      "Bash(psql:*)",
+      "Bash(test:*)",
+      "Bash(rbenv versions:*)",
+      "Bash(asdf list:*)",
+      "Bash(mise list:*)"
+    ]
+  }
+}

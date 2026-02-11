@@ -86,6 +86,14 @@
 - **One logical change per commit** — don't bundle unrelated changes
 - **Spec slices map to feature branches** — one branch per slice if desired
 
+## System-Level Dependencies
+
+When a task requires installing system-level software (Ruby versions, databases, CLI tools, etc.),
+**do not** attempt to check for or install them automatically. Instead:
+- List exactly what the user needs to install with copy-pasteable commands
+- Prompt the user to install them and confirm before proceeding
+- This saves context/tokens and avoids permission issues
+
 ## Dev Commands
 
 ```bash

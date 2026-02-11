@@ -61,13 +61,13 @@ slice-00  (Project Setup)
 
 ## Recommended Implementation Order
 
-1. **slice-00** — Project Setup
-2. **slice-01** — Database & Models
-3. **slice-02** + **slice-03** — Settings API + App Shell (parallel)
-4. **slice-04** + **slice-05** — Settings Page + Job Scraper (parallel)
-5. **slice-06** — Tailor Form
-6. **slice-07** — LLM Tailoring
-7. **slice-08** — Result Display
-8. **slice-09** — History
-9. **slice-10** — UI Polish
-10. **slice-11** — Hardening
+[x] **slice-00** — Project Setup
+[] **slice-01** — Database & Models
+[] **slice-02** + **slice-03** — Settings API + App Shell (parallel)
+[] **slice-04** + **slice-05** — Settings Page + Job Scraper (parallel)
+[] **slice-06** — Tailor Form
+[] **slice-07** — LLM Tailoring
+[] **slice-08** — Result Display
+[] **slice-09** — History
+[] **slice-10** — UI Polish
+[] **slice-11** — Hardening
