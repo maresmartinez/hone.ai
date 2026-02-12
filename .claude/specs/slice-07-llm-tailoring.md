@@ -211,10 +211,10 @@ end
 
 ## Acceptance Criteria
 
-- [ ] `LlmService` configures `ruby_llm` for all four providers
-- [ ] `ResumeTailorService` produces a tailored resume via the LLM
-- [ ] Session status transitions correctly (pending → processing → completed/failed)
-- [ ] POST endpoint creates and processes a session
-- [ ] GET endpoint returns a session by ID
-- [ ] Error handling captures and stores LLM failures
-- [ ] All specs pass with stubbed LLM calls
+- [x] `LlmService` configures `ruby_llm` for all four providers
+- [x] `ResumeTailorService` produces a tailored resume via the LLM
+- [x] Session status transitions correctly (pending → processing → completed/failed)
+- [x] POST endpoint creates and processes a session
+- [x] GET endpoint returns a session by ID
+- [x] Error handling captures and stores LLM failures
+- [x] All specs pass with stubbed LLM calls

@@ -67,7 +67,7 @@ slice-00  (Project Setup)
 [x] **slice-03** — App Shell
 [x] **slice-04** + **slice-05** — Settings Page + Job Scraper (parallel)
 [x] **slice-06** — Tailor Form
-[] **slice-07** — LLM Tailoring
+[x] **slice-07** — LLM Tailoring
 [] **slice-08** — Result Display
 [] **slice-09** — History
 [] **slice-10** — UI Polish

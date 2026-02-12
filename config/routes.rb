@@ -10,6 +10,7 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       resource :settings, only: [ :show, :update ]
       post "job_scraper", to: "job_scraper#create"
+      resources :tailoring_sessions, only: [ :create, :show ]
     end
   end
 end
