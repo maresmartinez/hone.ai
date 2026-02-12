@@ -1,6 +1,20 @@
 module Api
   module V1
     class TailoringSessionsController < ApplicationController
+      def index
+        page = (params[:page] || 1).to_i
+        per_page = (params[:per_page] || 20).to_i
+
+        sessions = TailoringSession.recent
+        total = sessions.count
+        paginated = sessions.offset((page - 1) * per_page).limit(per_page)
+
+        render json: {
+          tailoring_sessions: paginated.map { |s| serialize_session(s) },
+          meta: { total: total, page: page, per_page: per_page }
+        }
+      end
+
       def create
         settings = LlmSetting.instance
         session = TailoringSession.new(session_params)
@@ -23,6 +37,17 @@ module Api
 
         if session
           render json: serialize_session(session)
+        else
+          render json: { error: "Not found" }, status: :not_found
+        end
+      end
+
+      def destroy
+        session = TailoringSession.find_by(id: params[:id])
+
+        if session
+          session.destroy!
+          head :no_content
         else
           render json: { error: "Not found" }, status: :not_found
         end

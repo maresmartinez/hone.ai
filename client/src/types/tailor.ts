@@ -20,3 +20,8 @@ export interface TailoringSession {
   error_message: string | null
   created_at: string
 }
+
+export interface HistoryResponse {
+  tailoring_sessions: TailoringSession[]
+  meta: { total: number; page: number; per_page: number }
+}

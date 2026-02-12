@@ -171,11 +171,11 @@ export interface HistoryResponse {
 
 ## Acceptance Criteria
 
-- [ ] History page lists all sessions, newest first
-- [ ] Empty state shown when no sessions exist
-- [ ] Session cards display key info with truncated preview
-- [ ] Expanding a card shows full details + tailored resume
-- [ ] Copy works on the expanded tailored resume
-- [ ] Delete flow includes confirmation dialog
-- [ ] Deletion removes the card and shows toast
-- [ ] All backend and frontend tests pass
+- [x] History page lists all sessions, newest first
+- [x] Empty state shown when no sessions exist
+- [x] Session cards display key info with truncated preview
+- [x] Expanding a card shows full details + tailored resume
+- [x] Copy works on the expanded tailored resume
+- [x] Delete flow includes confirmation dialog
+- [x] Deletion removes the card and shows toast
+- [x] All backend and frontend tests pass

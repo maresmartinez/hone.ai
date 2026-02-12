@@ -74,6 +74,63 @@ RSpec.describe "Api::V1::TailoringSessions" do
     end
   end
 
+  describe "GET /api/v1/tailoring_sessions" do
+    it "returns sessions in descending created_at order" do
+      old_session = create(:tailoring_session, :completed, created_at: 2.days.ago)
+      new_session = create(:tailoring_session, :completed, created_at: 1.hour.ago)
+
+      get "/api/v1/tailoring_sessions"
+
+      expect(response).to have_http_status(:ok)
+      json = response.parsed_body
+      ids = json["tailoring_sessions"].map { |s| s["id"] }
+      expect(ids).to eq([ new_session.id, old_session.id ])
+      expect(json["meta"]["total"]).to eq(2)
+      expect(json["meta"]["page"]).to eq(1)
+      expect(json["meta"]["per_page"]).to eq(20)
+    end
+
+    it "respects page and per_page params" do
+      create_list(:tailoring_session, 3, :completed)
+
+      get "/api/v1/tailoring_sessions", params: { page: 2, per_page: 2 }
+
+      json = response.parsed_body
+      expect(json["tailoring_sessions"].length).to eq(1)
+      expect(json["meta"]["total"]).to eq(3)
+      expect(json["meta"]["page"]).to eq(2)
+      expect(json["meta"]["per_page"]).to eq(2)
+    end
+
+    it "returns empty array when no sessions exist" do
+      get "/api/v1/tailoring_sessions"
+
+      expect(response).to have_http_status(:ok)
+      json = response.parsed_body
+      expect(json["tailoring_sessions"]).to eq([])
+      expect(json["meta"]["total"]).to eq(0)
+    end
+  end
+
+  describe "DELETE /api/v1/tailoring_sessions/:id" do
+    it "deletes a session and returns 204" do
+      session = create(:tailoring_session, :completed)
+
+      delete "/api/v1/tailoring_sessions/#{session.id}"
+
+      expect(response).to have_http_status(:no_content)
+      expect(TailoringSession.find_by(id: session.id)).to be_nil
+    end
+
+    it "returns 404 for non-existent session" do
+      delete "/api/v1/tailoring_sessions/999999"
+
+      expect(response).to have_http_status(:not_found)
+      json = response.parsed_body
+      expect(json["error"]).to eq("Not found")
+    end
+  end
+
   describe "GET /api/v1/tailoring_sessions/:id" do
     it "returns a session" do
       session = create(:tailoring_session, :completed)
