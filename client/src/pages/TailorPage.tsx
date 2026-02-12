@@ -2,12 +2,23 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { useJobScraper } from '@/hooks/useJobScraper'
+import { useTailorResume } from '@/hooks/useTailorResume'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Skeleton } from '@/components/ui/skeleton'
+import { ResultPanel } from '@/components/ResultPanel'
+import { ErrorState } from '@/components/ErrorState'
+
+function extractErrorMessage(error: Error): string {
+  if (error instanceof ApiError && typeof error.data.error === 'string') {
+    return error.data.error
+  }
+  return 'Failed to tailor resume. Please try again.'
+}
 
 export default function TailorPage(): React.JSX.Element {
   const [resume, setResume] = useState('')
@@ -16,6 +27,7 @@ export default function TailorPage(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState('paste')
 
   const scraper = useJobScraper()
+  const tailor = useTailorResume()
 
   function handleFetch(): void {
     if (!jobUrl.trim()) return
@@ -35,7 +47,23 @@ export default function TailorPage(): React.JSX.Element {
     })
   }
 
-  const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0
+  function handleSubmit(): void {
+    tailor.mutate({
+      original_resume: resume,
+      job_description: jobDescription,
+      job_url: jobUrl || undefined,
+    })
+  }
+
+  function handleReset(): void {
+    setResume('')
+    setJobDescription('')
+    setJobUrl('')
+    setActiveTab('paste')
+    tailor.reset()
+  }
+
+  const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0 && !tailor.isPending
 
   return (
     <div>
@@ -51,6 +79,7 @@ export default function TailorPage(): React.JSX.Element {
             onChange={(e) => setResume(e.target.value)}
             placeholder="Paste your resume here..."
             className="min-h-[300px]"
+            readOnly={tailor.isPending}
           />
           <p className="text-sm text-muted-foreground">
             {resume.length} characters
@@ -73,6 +102,7 @@ export default function TailorPage(): React.JSX.Element {
                 onChange={(e) => setJobDescription(e.target.value)}
                 placeholder="Paste the job description here..."
                 className="min-h-[300px]"
+                readOnly={tailor.isPending}
               />
             </TabsContent>
 
@@ -112,9 +142,62 @@ export default function TailorPage(): React.JSX.Element {
       <Button
         className="w-full mt-6"
         disabled={!canSubmit}
+        onClick={handleSubmit}
       >
-        Tailor Resume
+        {tailor.isPending ? (
+          <>
+            <Loader2 className="size-4 animate-spin mr-2" />
+            Tailoring...
+          </>
+        ) : (
+          'Tailor Resume'
+        )}
       </Button>
+
+      {/* Loading state */}
+      {tailor.isPending && (
+        <div className="mt-6 space-y-3">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-[200px] w-full" />
+          <p className="text-sm text-muted-foreground text-center">
+            This may take 15–30 seconds
+          </p>
+        </div>
+      )}
+
+      {/* Success — completed result */}
+      {tailor.isSuccess && tailor.data.tailored_resume && (
+        <div className="mt-6">
+          <ResultPanel
+            tailoredResume={tailor.data.tailored_resume}
+            provider={tailor.data.provider}
+            model={tailor.data.model}
+            onReset={handleReset}
+          />
+        </div>
+      )}
+
+      {/* Success — but backend marked as failed */}
+      {tailor.isSuccess && tailor.data.status === 'failed' && (
+        <div className="mt-6">
+          <ErrorState
+            message={tailor.data.error_message ?? 'Tailoring failed'}
+            onRetry={handleSubmit}
+            onEdit={() => tailor.reset()}
+          />
+        </div>
+      )}
+
+      {/* HTTP error */}
+      {tailor.isError && (
+        <div className="mt-6">
+          <ErrorState
+            message={extractErrorMessage(tailor.error)}
+            onRetry={handleSubmit}
+            onEdit={() => tailor.reset()}
+          />
+        </div>
+      )}
     </div>
   )
 }

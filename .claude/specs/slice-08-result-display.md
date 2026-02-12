@@ -118,11 +118,11 @@ export interface TailoringSession {
 
 ## Acceptance Criteria
 
-- [ ] "Tailor Resume" button submits to the API
-- [ ] Loading state shows skeleton + helper text
-- [ ] Result panel displays tailored resume on success
-- [ ] Copy-to-clipboard works with visual feedback
-- [ ] Error state displays with retry options
-- [ ] "New Tailoring" resets the entire form
-- [ ] Form is read-only during processing
-- [ ] All frontend tests pass
+- [x] "Tailor Resume" button submits to the API
+- [x] Loading state shows skeleton + helper text
+- [x] Result panel displays tailored resume on success
+- [x] Copy-to-clipboard works with visual feedback
+- [x] Error state displays with retry options
+- [x] "New Tailoring" resets the entire form
+- [x] Form is read-only during processing
+- [x] All frontend tests pass

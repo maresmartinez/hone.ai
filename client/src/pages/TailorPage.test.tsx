@@ -12,11 +12,19 @@ vi.mock('sonner', () => ({
   },
 }))
 
-const mockMutate = vi.fn()
+const mockScraperMutate = vi.fn()
 const mockUseJobScraper = vi.fn()
 
 vi.mock('@/hooks/useJobScraper', () => ({
   useJobScraper: (...args: unknown[]) => mockUseJobScraper(...args),
+}))
+
+const mockTailorMutate = vi.fn()
+const mockTailorReset = vi.fn()
+const mockUseTailorResume = vi.fn()
+
+vi.mock('@/hooks/useTailorResume', () => ({
+  useTailorResume: (...args: unknown[]) => mockUseTailorResume(...args),
 }))
 
 function renderTailorPage(): ReturnType<typeof render> {
@@ -33,8 +41,17 @@ function renderTailorPage(): ReturnType<typeof render> {
 beforeEach(() => {
   vi.clearAllMocks()
   mockUseJobScraper.mockReturnValue({
-    mutate: mockMutate,
+    mutate: mockScraperMutate,
     isPending: false,
+  })
+  mockUseTailorResume.mockReturnValue({
+    mutate: mockTailorMutate,
+    reset: mockTailorReset,
+    isPending: false,
+    isSuccess: false,
+    isError: false,
+    data: null,
+    error: null,
   })
 })
 
@@ -87,13 +104,13 @@ describe('TailorPage', () => {
     await user.type(screen.getByLabelText('Job Posting URL'), 'https://example.com/job')
     await user.click(screen.getByRole('button', { name: /fetch/i }))
 
-    expect(mockMutate).toHaveBeenCalledTimes(1)
-    expect(mockMutate.mock.calls[0][0]).toBe('https://example.com/job')
+    expect(mockScraperMutate).toHaveBeenCalledTimes(1)
+    expect(mockScraperMutate.mock.calls[0][0]).toBe('https://example.com/job')
   })
 
   it('successful fetch fills job description and switches to paste tab', async () => {
     const user = userEvent.setup()
-    mockMutate.mockImplementation((_url: string, opts: { onSuccess: (data: { text: string }) => void }) => {
+    mockScraperMutate.mockImplementation((_url: string, opts: { onSuccess: (data: { text: string }) => void }) => {
       opts.onSuccess({ text: 'Scraped job description' })
     })
     renderTailorPage()
@@ -111,7 +128,7 @@ describe('TailorPage', () => {
     const { ApiError } = await import('@/lib/api')
     const apiError = new ApiError(422, { error: 'Could not scrape URL' })
 
-    mockMutate.mockImplementation((_url: string, opts: { onError: (err: Error) => void }) => {
+    mockScraperMutate.mockImplementation((_url: string, opts: { onError: (err: Error) => void }) => {
       opts.onError(apiError)
     })
     renderTailorPage()
@@ -132,5 +149,143 @@ describe('TailorPage', () => {
     await user.type(screen.getByLabelText('Your Resume'), 'Hello')
 
     expect(screen.getByText('5 characters')).toBeInTheDocument()
+  })
+
+  // --- Slice 08: Tailor mutation tests ---
+
+  it('submitting calls tailor mutation with correct payload', async () => {
+    const user = userEvent.setup()
+    renderTailorPage()
+
+    await user.type(screen.getByLabelText('Your Resume'), 'My resume')
+    await user.type(screen.getByLabelText('Job Description'), 'Job posting')
+    await user.click(screen.getByRole('button', { name: /tailor resume/i }))
+
+    expect(mockTailorMutate).toHaveBeenCalledTimes(1)
+    expect(mockTailorMutate.mock.calls[0][0]).toEqual({
+      original_resume: 'My resume',
+      job_description: 'Job posting',
+      job_url: undefined,
+    })
+  })
+
+  it('shows loading skeleton during pending', () => {
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: true,
+      isSuccess: false,
+      isError: false,
+      data: null,
+      error: null,
+    })
+    renderTailorPage()
+
+    expect(screen.getByText('Tailoring...')).toBeInTheDocument()
+    expect(screen.getByText('This may take 15–30 seconds')).toBeInTheDocument()
+  })
+
+  it('textareas are read-only during processing', () => {
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: true,
+      isSuccess: false,
+      isError: false,
+      data: null,
+      error: null,
+    })
+    renderTailorPage()
+
+    expect(screen.getByLabelText('Your Resume')).toHaveAttribute('readonly')
+    expect(screen.getByLabelText('Job Description')).toHaveAttribute('readonly')
+  })
+
+  it('shows result panel on success', () => {
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      data: {
+        id: 1,
+        tailored_resume: 'Tailored content',
+        provider: 'openai',
+        model: 'gpt-4o',
+        status: 'completed',
+        error_message: null,
+      },
+      error: null,
+    })
+    renderTailorPage()
+
+    expect(screen.getByText('Tailored Resume')).toBeInTheDocument()
+    expect(screen.getByText('Tailored content')).toBeInTheDocument()
+    expect(screen.getByText('openai / gpt-4o')).toBeInTheDocument()
+  })
+
+  it('shows error state on HTTP error', () => {
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: false,
+      isSuccess: false,
+      isError: true,
+      data: null,
+      error: new Error('Network error'),
+    })
+    renderTailorPage()
+
+    expect(screen.getByText('Failed to tailor resume. Please try again.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^retry$/i })).toBeInTheDocument()
+  })
+
+  it('shows error state on backend failure status', () => {
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      data: {
+        id: 1,
+        tailored_resume: null,
+        provider: 'openai',
+        model: 'gpt-4o',
+        status: 'failed',
+        error_message: 'LLM provider error',
+      },
+      error: null,
+    })
+    renderTailorPage()
+
+    expect(screen.getByText('LLM provider error')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^retry$/i })).toBeInTheDocument()
+  })
+
+  it('"New Tailoring" clears results and form', async () => {
+    const user = userEvent.setup()
+    mockUseTailorResume.mockReturnValue({
+      mutate: mockTailorMutate,
+      reset: mockTailorReset,
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      data: {
+        id: 1,
+        tailored_resume: 'Tailored content',
+        provider: 'openai',
+        model: 'gpt-4o',
+        status: 'completed',
+        error_message: null,
+      },
+      error: null,
+    })
+    renderTailorPage()
+
+    await user.click(screen.getByRole('button', { name: /new tailoring/i }))
+
+    expect(mockTailorReset).toHaveBeenCalledTimes(1)
   })
 })
