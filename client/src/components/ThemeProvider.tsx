@@ -5,17 +5,21 @@ type Theme = 'light' | 'dark' | 'system'
 interface ThemeContextValue {
   theme: Theme
   setTheme: (theme: Theme) => void
+  effectiveTheme: 'light' | 'dark'
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 
+function resolveEffectiveTheme(theme: Theme): 'light' | 'dark' {
+  if (theme === 'system') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  }
+  return theme
+}
+
 function applyTheme(theme: Theme): void {
   const root = document.documentElement
-  const isDark =
-    theme === 'dark' ||
-    (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-
-  root.classList.toggle('dark', isDark)
+  root.classList.toggle('dark', resolveEffectiveTheme(theme) === 'dark')
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -29,6 +33,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }): Reac
     localStorage.setItem('theme', newTheme)
   }
 
+  const effectiveTheme = resolveEffectiveTheme(theme)
+
   useEffect(() => {
     applyTheme(theme)
 
@@ -41,7 +47,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }): Reac
   }, [theme])
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, effectiveTheme }}>
       {children}
     </ThemeContext.Provider>
   )

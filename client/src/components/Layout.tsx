@@ -22,7 +22,7 @@ function NavLinks({ onClick }: { onClick?: () => void }): React.JSX.Element {
   const { pathname } = useLocation()
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav aria-label="Main navigation" className="flex flex-col gap-1">
       {navItems.map(({ to, label, icon: Icon }) => {
         const active = to === '/' ? pathname === '/' : pathname.startsWith(to)
         return (
@@ -47,16 +47,21 @@ function NavLinks({ onClick }: { onClick?: () => void }): React.JSX.Element {
 }
 
 function ThemeToggle(): React.JSX.Element {
-  const { theme, setTheme } = useTheme()
+  const { effectiveTheme, setTheme } = useTheme()
+  const isDark = effectiveTheme === 'dark'
 
-  const cycleTheme = (): void => {
-    const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
-    setTheme(next)
+  const toggleTheme = (): void => {
+    setTheme(isDark ? 'light' : 'dark')
   }
 
   return (
-    <Button variant="ghost" size="icon" onClick={cycleTheme} aria-label="Toggle theme">
-      {theme === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleTheme}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+    >
+      {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
     </Button>
   )
 }
@@ -66,6 +71,12 @@ export default function Layout(): React.JSX.Element {
 
   return (
     <div className="flex min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:ring-ring"
+      >
+        Skip to main content
+      </a>
       {/* Desktop sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:bg-sidebar md:text-sidebar-foreground">
         <div className="flex h-full flex-col px-4 py-6">
@@ -101,7 +112,7 @@ export default function Layout(): React.JSX.Element {
           <span className="text-sm font-semibold">Tailor AI</span>
         </header>
 
-        <main className="flex-1 p-6">
+        <main id="main-content" className="flex-1 p-6">
           <Outlet />
         </main>
       </div>

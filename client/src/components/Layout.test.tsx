@@ -39,17 +39,20 @@ describe('Layout', () => {
     expect(tailorLink.className).toContain('text-muted-foreground')
   })
 
-  it('dark mode toggle changes theme class', async () => {
+  it('dark mode toggle changes theme class on single click', async () => {
     const user = userEvent.setup()
     renderLayout()
 
-    // Initially should be system (no dark class unless prefers-color-scheme)
-    const toggleButton = screen.getByRole('button', { name: /toggle theme/i })
+    // Initially system resolves to light (matchMedia mock returns false)
+    const toggleButton = screen.getByRole('button', { name: /switch to dark mode/i })
 
-    // Click to cycle: system -> light -> dark
+    // Single click should switch to dark
     await user.click(toggleButton)
-    await user.click(toggleButton)
-
     expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    // Button label should now offer light mode
+    const lightButton = screen.getByRole('button', { name: /switch to light mode/i })
+    await user.click(lightButton)
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
   })
 })

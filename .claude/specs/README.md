@@ -70,5 +70,5 @@ slice-00  (Project Setup)
 [x] **slice-07** — LLM Tailoring
 [x] **slice-08** — Result Display
 [x] **slice-09** — History
-[] **slice-10** — UI Polish
+[x] **slice-10** — UI Polish
 [] **slice-11** — Hardening

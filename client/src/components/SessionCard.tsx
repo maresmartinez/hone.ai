@@ -45,21 +45,26 @@ export function SessionCard({ session, onDelete }: SessionCardProps): React.JSX.
   }
 
   return (
-    <Card>
+    <Card className="transition-shadow hover:shadow-md">
       <CardHeader className="cursor-pointer" onClick={() => setExpanded(!expanded)}>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
             <span className="text-sm text-muted-foreground whitespace-nowrap">
               {formatDate(session.created_at)}
             </span>
             <Badge className={STATUS_COLORS[session.status]} variant="secondary">
               {session.status}
             </Badge>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground truncate">
               {session.provider} / {session.model}
             </span>
           </div>
-          <Button variant="ghost" size="icon" aria-label={expanded ? 'Collapse' : 'Expand'}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={expanded ? 'Collapse' : 'Expand'}
+            aria-expanded={expanded}
+          >
             {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </Button>
         </div>

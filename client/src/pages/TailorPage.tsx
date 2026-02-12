@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { useJobScraper } from '@/hooks/useJobScraper'
@@ -63,6 +63,12 @@ export default function TailorPage(): React.JSX.Element {
     tailor.reset()
   }
 
+  const autoResize = useCallback((e: React.FormEvent<HTMLTextAreaElement>): void => {
+    const el = e.currentTarget
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, 600) + 'px'
+  }, [])
+
   const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0 && !tailor.isPending
 
   return (
@@ -77,6 +83,7 @@ export default function TailorPage(): React.JSX.Element {
             id="resume"
             value={resume}
             onChange={(e) => setResume(e.target.value)}
+            onInput={autoResize}
             placeholder="Paste your resume here..."
             className="min-h-[300px]"
             readOnly={tailor.isPending}
@@ -100,6 +107,7 @@ export default function TailorPage(): React.JSX.Element {
                 id="job-description"
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
+                onInput={autoResize}
                 placeholder="Paste the job description here..."
                 className="min-h-[300px]"
                 readOnly={tailor.isPending}

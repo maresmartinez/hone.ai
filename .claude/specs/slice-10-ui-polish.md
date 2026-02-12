@@ -88,13 +88,13 @@ These are not automated but should be verified:
 
 ## Acceptance Criteria
 
-- [ ] All pages pass responsive audit at all breakpoints
-- [ ] Micro-interactions feel smooth and intentional
-- [ ] Textareas have improved UX (auto-resize, focus state)
-- [ ] All interactive elements are keyboard accessible
-- [ ] Focus outlines visible on keyboard navigation
-- [ ] Icon-only buttons have aria-labels
-- [ ] Color contrast meets WCAG AA
-- [ ] Favicon and page title set
-- [ ] Dark mode polished with proper contrast
-- [ ] axe-core accessibility tests pass on all pages
+- [x] All pages pass responsive audit at all breakpoints
+- [x] Micro-interactions feel smooth and intentional
+- [x] Textareas have improved UX (auto-resize, focus state)
+- [x] All interactive elements are keyboard accessible
+- [x] Focus outlines visible on keyboard navigation
+- [x] Icon-only buttons have aria-labels
+- [x] Color contrast meets WCAG AA
+- [x] Favicon and page title set
+- [x] Dark mode polished with proper contrast
+- [x] axe-core accessibility tests pass on all pages
