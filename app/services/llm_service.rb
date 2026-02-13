@@ -24,7 +24,10 @@ class LlmService
     when "gemini"
       RubyLLM.configure { |c| c.gemini_api_key = settings.api_key }
     when "ollama"
-      RubyLLM.configure { |c| c.ollama_api_base = settings.base_url || "http://localhost:11434" }
+      base = settings.base_url.presence || "http://localhost:11434"
+      uri = URI.parse(base)
+      uri.path = "/v1"
+      RubyLLM.configure { |c| c.ollama_api_base = uri.to_s }
     end
   end
 

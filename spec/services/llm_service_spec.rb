@@ -82,7 +82,19 @@ RSpec.describe LlmService do
       service = described_class.new(settings)
 
       expect(RubyLLM).to receive(:configure).and_yield(
-        double.tap { |c| expect(c).to receive(:ollama_api_base=).with("http://myserver:11434") }
+        double.tap { |c| expect(c).to receive(:ollama_api_base=).with("http://myserver:11434/v1") }
+      )
+
+      service.chat(system_prompt: "test", user_prompt: "test")
+    end
+
+    it "configures Ollama by stripping stale path from base URL" do
+      settings.provider = "ollama"
+      settings.base_url = "http://localhost:11434/api/"
+      service = described_class.new(settings)
+
+      expect(RubyLLM).to receive(:configure).and_yield(
+        double.tap { |c| expect(c).to receive(:ollama_api_base=).with("http://localhost:11434/v1") }
       )
 
       service.chat(system_prompt: "test", user_prompt: "test")
@@ -94,7 +106,7 @@ RSpec.describe LlmService do
       service = described_class.new(settings)
 
       expect(RubyLLM).to receive(:configure).and_yield(
-        double.tap { |c| expect(c).to receive(:ollama_api_base=).with("http://localhost:11434") }
+        double.tap { |c| expect(c).to receive(:ollama_api_base=).with("http://localhost:11434/v1") }
       )
 
       service.chat(system_prompt: "test", user_prompt: "test")

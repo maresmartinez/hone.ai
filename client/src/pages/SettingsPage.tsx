@@ -144,7 +144,7 @@ function SettingsForm({ initialData }: { initialData: Settings }): React.JSX.Ele
             id="base-url"
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
-            placeholder="http://localhost:11434"
+            placeholder="http://localhost:11434 (default)"
           />
           {fieldErrors.base_url && (
             <p className="text-sm text-destructive">{fieldErrors.base_url[0]}</p>
