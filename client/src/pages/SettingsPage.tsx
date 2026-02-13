@@ -164,7 +164,7 @@ function SettingsForm({ initialData }: { initialData: Settings }): React.JSX.Ele
           max={2}
           step={0.1}
           value={temperature}
-          onChange={(e) => setTemperature(parseFloat(e.target.value) || 0)}
+          onChange={(e) => setTemperature(Math.min(2, Math.max(0, parseFloat(e.target.value) || 0)))}
         />
         {fieldErrors.temperature && (
           <p className="text-sm text-destructive">{fieldErrors.temperature[0]}</p>

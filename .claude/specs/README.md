@@ -71,4 +71,4 @@ slice-00  (Project Setup)
 [x] **slice-08** — Result Display
 [x] **slice-09** — History
 [x] **slice-10** — UI Polish
-[] **slice-11** — Hardening
+[x] **slice-11** — Hardening

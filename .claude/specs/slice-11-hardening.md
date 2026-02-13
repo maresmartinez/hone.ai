@@ -140,14 +140,14 @@ Include in `ApplicationController`.
 
 ## Acceptance Criteria
 
-- [ ] Error boundary catches and displays render errors gracefully
-- [ ] Global query error handler shows appropriate toasts
-- [ ] Input validation warnings show for short content
-- [ ] Form state persists in localStorage across page reloads
-- [ ] "Draft restored" toast shows when draft is loaded
-- [ ] beforeunload warning prevents accidental navigation
-- [ ] MSW handlers mock all API endpoints
-- [ ] All integration tests pass end-to-end
-- [ ] Backend global error handler returns structured JSON for all error types
-- [ ] Input sanitization strips whitespace and HTML
-- [ ] All backend and frontend tests pass
+- [x] Error boundary catches and displays render errors gracefully
+- [x] Global query error handler shows appropriate toasts
+- [x] Input validation warnings show for short content
+- [x] Form state persists in localStorage across page reloads
+- [x] "Draft restored" toast shows when draft is loaded
+- [x] beforeunload warning prevents accidental navigation
+- [x] MSW handlers mock all API endpoints
+- [x] All integration tests pass end-to-end
+- [x] Backend global error handler returns structured JSON for all error types
+- [x] Input sanitization strips whitespace and HTML
+- [x] All backend and frontend tests pass

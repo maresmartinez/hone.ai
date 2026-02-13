@@ -33,30 +33,23 @@ module Api
       end
 
       def show
-        session = TailoringSession.find_by(id: params[:id])
-
-        if session
-          render json: serialize_session(session)
-        else
-          render json: { error: "Not found" }, status: :not_found
-        end
+        session = TailoringSession.find(params[:id])
+        render json: serialize_session(session)
       end
 
       def destroy
-        session = TailoringSession.find_by(id: params[:id])
-
-        if session
-          session.destroy!
-          head :no_content
-        else
-          render json: { error: "Not found" }, status: :not_found
-        end
+        session = TailoringSession.find(params[:id])
+        session.destroy!
+        head :no_content
       end
 
       private
 
       def session_params
-        params.require(:tailoring_session).permit(:original_resume, :job_description, :job_url)
+        permitted = params.require(:tailoring_session).permit(:original_resume, :job_description, :job_url)
+        permitted[:original_resume] = permitted[:original_resume]&.strip
+        permitted[:job_description] = permitted[:job_description]&.strip
+        permitted
       end
 
       def serialize_session(session)

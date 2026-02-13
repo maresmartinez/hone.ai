@@ -1,8 +1,10 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useBlocker } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { useJobScraper } from '@/hooks/useJobScraper'
 import { useTailorResume } from '@/hooks/useTailorResume'
+import { usePersistedForm } from '@/hooks/usePersistedForm'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,14 +22,56 @@ function extractErrorMessage(error: Error): string {
   return 'Failed to tailor resume. Please try again.'
 }
 
+function isValidUrl(url: string): boolean {
+  return /^https?:\/\/.+/i.test(url.trim())
+}
+
 export default function TailorPage(): React.JSX.Element {
   const [resume, setResume] = useState('')
   const [jobDescription, setJobDescription] = useState('')
   const [jobUrl, setJobUrl] = useState('')
   const [activeTab, setActiveTab] = useState('paste')
+  const [initialized, setInitialized] = useState(false)
+
+  const formData = useMemo(
+    () => ({ resume, jobDescription, jobUrl, activeTab }),
+    [resume, jobDescription, jobUrl, activeTab],
+  )
+  const { initialValues, clearDraft } = usePersistedForm(formData)
+
+  // Restore draft on mount
+  useEffect(() => {
+    if (!initialized) {
+      setResume(initialValues.resume)
+      setJobDescription(initialValues.jobDescription)
+      setJobUrl(initialValues.jobUrl)
+      setActiveTab(initialValues.activeTab || 'paste')
+      setInitialized(true)
+    }
+  }, [initialized, initialValues])
 
   const scraper = useJobScraper()
   const tailor = useTailorResume()
+
+  const hasContent = resume.trim().length > 0 || jobDescription.trim().length > 0
+  const shouldWarn = hasContent && !tailor.isSuccess
+
+  // beforeunload warning
+  useEffect(() => {
+    if (!shouldWarn) return
+
+    function handleBeforeUnload(e: BeforeUnloadEvent): void {
+      e.preventDefault()
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [shouldWarn])
+
+  // In-app navigation warning
+  useBlocker(({ currentLocation, nextLocation }) => {
+    return shouldWarn && currentLocation.pathname !== nextLocation.pathname
+  })
 
   function handleFetch(): void {
     if (!jobUrl.trim()) return
@@ -48,11 +92,18 @@ export default function TailorPage(): React.JSX.Element {
   }
 
   function handleSubmit(): void {
-    tailor.mutate({
-      original_resume: resume,
-      job_description: jobDescription,
-      job_url: jobUrl || undefined,
-    })
+    tailor.mutate(
+      {
+        original_resume: resume,
+        job_description: jobDescription,
+        job_url: jobUrl || undefined,
+      },
+      {
+        onSuccess: () => {
+          clearDraft()
+        },
+      },
+    )
   }
 
   function handleReset(): void {
@@ -61,6 +112,7 @@ export default function TailorPage(): React.JSX.Element {
     setJobUrl('')
     setActiveTab('paste')
     tailor.reset()
+    clearDraft()
   }
 
   const autoResize = useCallback((e: React.FormEvent<HTMLTextAreaElement>): void => {
@@ -70,6 +122,10 @@ export default function TailorPage(): React.JSX.Element {
   }, [])
 
   const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0 && !tailor.isPending
+
+  const resumeWarning = resume.length > 0 && resume.length < 50
+  const jobDescWarning = jobDescription.length > 0 && jobDescription.length < 50
+  const urlWarning = jobUrl.length > 0 && !isValidUrl(jobUrl)
 
   return (
     <div>
@@ -91,6 +147,9 @@ export default function TailorPage(): React.JSX.Element {
           <p className="text-sm text-muted-foreground">
             {resume.length} characters
           </p>
+          {resumeWarning && (
+            <p className="text-sm text-yellow-600 dark:text-yellow-400">Resume seems too short</p>
+          )}
         </div>
 
         {/* Right column — Job Description */}
@@ -112,6 +171,9 @@ export default function TailorPage(): React.JSX.Element {
                 className="min-h-[300px]"
                 readOnly={tailor.isPending}
               />
+              {jobDescWarning && (
+                <p className="text-sm text-yellow-600 dark:text-yellow-400">Job description seems too short</p>
+              )}
             </TabsContent>
 
             <TabsContent value="url" className="space-y-4 mt-2">
@@ -136,6 +198,9 @@ export default function TailorPage(): React.JSX.Element {
                     )}
                   </Button>
                 </div>
+                {urlWarning && (
+                  <p className="text-sm text-yellow-600 dark:text-yellow-400">URL must start with http:// or https://</p>
+                )}
               </div>
               {jobDescription && (
                 <div className="rounded-md border p-3 text-sm bg-muted/50 max-h-[250px] overflow-y-auto whitespace-pre-wrap">

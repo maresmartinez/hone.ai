@@ -1,11 +1,11 @@
-import { describe, it, expect, afterAll, afterEach, beforeAll } from 'vitest'
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
 import { render } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 import * as matchers from 'vitest-axe/matchers'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
 import TailorPage from '@/pages/TailorPage'
@@ -56,23 +56,33 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 
+beforeEach(() => {
+  localStorage.clear()
+})
+
 function renderPage(route: string): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
 
+  const router = createMemoryRouter(
+    [
+      {
+        element: <Layout />,
+        children: [
+          { path: '/', element: <TailorPage /> },
+          { path: '/history', element: <HistoryPage /> },
+          { path: '/settings', element: <SettingsPage /> },
+        ],
+      },
+    ],
+    { initialEntries: [route] },
+  )
+
   return render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <MemoryRouter initialEntries={[route]}>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route path="/" element={<TailorPage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </ThemeProvider>
     </QueryClientProvider>,
   )

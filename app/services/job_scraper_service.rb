@@ -28,8 +28,11 @@ class JobScraperService
   private
 
   def validate_url(url)
-    uri = URI.parse(url.to_s)
-    uri if uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
+    uri = URI.parse(url.to_s.strip)
+    return nil unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
+    return nil if uri.host.blank?
+
+    uri
   rescue URI::InvalidURIError
     nil
   end

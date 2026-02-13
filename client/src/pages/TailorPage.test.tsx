@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { toast } from 'sonner'
 import TailorPage from './TailorPage'
 
@@ -9,6 +10,7 @@ vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
+    info: vi.fn(),
   },
 }))
 
@@ -31,15 +33,20 @@ function renderTailorPage(): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
+  const router = createMemoryRouter(
+    [{ path: '/', element: <TailorPage /> }],
+    { initialEntries: ['/'] },
+  )
   return render(
     <QueryClientProvider client={queryClient}>
-      <TailorPage />
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   )
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  localStorage.clear()
   mockUseJobScraper.mockReturnValue({
     mutate: mockScraperMutate,
     isPending: false,
