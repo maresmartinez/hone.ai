@@ -8,7 +8,11 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
-      resource :settings, only: [ :show, :update ]
+      resources :settings, only: [ :index, :show, :create, :update, :destroy ] do
+        member do
+          patch :activate
+        end
+      end
       post "job_scraper", to: "job_scraper#create"
       resources :tailoring_sessions, only: [ :create, :show, :index, :destroy ]
     end

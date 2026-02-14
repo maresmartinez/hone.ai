@@ -16,7 +16,12 @@ module Api
       end
 
       def create
-        settings = LlmSetting.instance
+        settings = LlmSetting.active_setting
+        unless settings
+          return render json: { error: "No active LLM setting configured. Please configure settings first." },
+                        status: :unprocessable_entity
+        end
+
         session = TailoringSession.new(session_params)
         session.provider = settings.provider
         session.model = settings.model

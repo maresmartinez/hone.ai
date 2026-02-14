@@ -1,11 +1,25 @@
 import { http, HttpResponse } from 'msw'
 
-export const mockSettings = {
-  provider: 'openai' as const,
-  model: 'gpt-4o',
-  api_key: 'sk-****',
-  base_url: null,
-  temperature: 0.7,
+export const defaultMockSettings = [
+  {
+    id: 1,
+    name: 'Default',
+    provider: 'openai' as const,
+    model: 'gpt-4o',
+    api_key: 'sk-****',
+    base_url: null,
+    temperature: 0.7,
+    max_tokens: null,
+    active: true,
+  },
+]
+
+let mockSettingsList = [...defaultMockSettings]
+let nextSettingId = 2
+
+export function resetMockSettings(): void {
+  mockSettingsList = [...defaultMockSettings]
+  nextSettingId = 2
 }
 
 export const mockSession = {
@@ -27,12 +41,51 @@ export const handlers = [
   }),
 
   http.get('/api/v1/settings', () => {
-    return HttpResponse.json(mockSettings)
+    return HttpResponse.json([...mockSettingsList].sort((a, b) => a.name.localeCompare(b.name)))
   }),
 
-  http.patch('/api/v1/settings', async ({ request }) => {
+  http.post('/api/v1/settings', async ({ request }) => {
     const body = (await request.json()) as { setting: Record<string, unknown> }
-    return HttpResponse.json({ ...mockSettings, ...body.setting })
+    const newSetting = {
+      id: nextSettingId++,
+      name: body.setting.name as string,
+      provider: (body.setting.provider as string) ?? 'openai',
+      model: (body.setting.model as string) ?? 'gpt-4o',
+      api_key: body.setting.api_key ? 'sk-****' : null,
+      base_url: (body.setting.base_url as string) ?? null,
+      temperature: (body.setting.temperature as number) ?? 0.7,
+      max_tokens: (body.setting.max_tokens as number) ?? null,
+      active: mockSettingsList.length === 0,
+    }
+    mockSettingsList.push(newSetting)
+    return HttpResponse.json(newSetting, { status: 201 })
+  }),
+
+  http.get('/api/v1/settings/:id', ({ params }) => {
+    const setting = mockSettingsList.find(s => s.id === Number(params.id))
+    if (!setting) return HttpResponse.json({ error: 'Not found' }, { status: 404 })
+    return HttpResponse.json(setting)
+  }),
+
+  http.patch('/api/v1/settings/:id/activate', ({ params }) => {
+    const id = Number(params.id)
+    const setting = mockSettingsList.find(s => s.id === id)
+    if (!setting) return HttpResponse.json({ error: 'Not found' }, { status: 404 })
+    mockSettingsList.forEach(s => { s.active = s.id === id })
+    return HttpResponse.json(setting)
+  }),
+
+  http.patch('/api/v1/settings/:id', async ({ request, params }) => {
+    const body = (await request.json()) as { setting: Record<string, unknown> }
+    const setting = mockSettingsList.find(s => s.id === Number(params.id))
+    if (!setting) return HttpResponse.json({ error: 'Not found' }, { status: 404 })
+    Object.assign(setting, body.setting)
+    return HttpResponse.json(setting)
+  }),
+
+  http.delete('/api/v1/settings/:id', ({ params }) => {
+    mockSettingsList = mockSettingsList.filter(s => s.id !== Number(params.id))
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.post('/api/v1/job_scraper', () => {

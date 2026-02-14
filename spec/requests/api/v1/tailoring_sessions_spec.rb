@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::TailoringSessions" do
   describe "POST /api/v1/tailoring_sessions" do
-    let!(:settings) { create(:llm_setting) }
+    let!(:settings) { create(:llm_setting, :active, name: "Default") }
 
     before do
       allow_any_instance_of(ResumeTailorService).to receive(:call).and_wrap_original do |_method, *_args|
@@ -59,6 +59,21 @@ RSpec.describe "Api::V1::TailoringSessions" do
       expect(response).to have_http_status(:unprocessable_entity)
       json = response.parsed_body
       expect(json["errors"]["original_resume"]).to include("can't be blank")
+    end
+
+    it "returns 422 when no active setting exists" do
+      settings.update_columns(active: false)
+
+      post "/api/v1/tailoring_sessions", params: {
+        tailoring_session: {
+          original_resume: "# John Doe",
+          job_description: "Senior developer needed"
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      json = response.parsed_body
+      expect(json["error"]).to include("No active LLM setting configured")
     end
 
     it "returns 422 for missing job description" do

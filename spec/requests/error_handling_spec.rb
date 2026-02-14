@@ -13,6 +13,7 @@ RSpec.describe "Error Handling" do
 
   describe "400 Bad Request" do
     it "returns JSON for ActionController::ParameterMissing" do
+      create(:llm_setting, :active, name: "Default")
       post "/api/v1/tailoring_sessions", params: {}
 
       expect(response).to have_http_status(:bad_request)
@@ -23,7 +24,7 @@ RSpec.describe "Error Handling" do
 
   describe "500 Internal Server Error" do
     it "returns JSON for unhandled exceptions" do
-      create(:llm_setting)
+      create(:llm_setting, :active, name: "Default")
 
       allow_any_instance_of(ResumeTailorService)
         .to receive(:call)

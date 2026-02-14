@@ -16,13 +16,18 @@ import type { HistoryResponse } from '@/types/tailor'
 
 expect.extend(matchers)
 
-const mockSettings: Settings = {
-  provider: 'openai',
-  model: 'gpt-4o',
-  api_key: 'sk-****',
-  base_url: null,
-  temperature: 0.7,
-}
+const mockSettingsList: Settings[] = [
+  {
+    id: 1,
+    name: 'Default',
+    provider: 'openai',
+    model: 'gpt-4o',
+    api_key: 'sk-****',
+    base_url: null,
+    temperature: 0.7,
+    active: true,
+  },
+]
 
 const mockHistory: HistoryResponse = {
   tailoring_sessions: [
@@ -48,7 +53,7 @@ const emptyHistory: HistoryResponse = {
 }
 
 const server = setupServer(
-  http.get('/api/v1/settings', () => HttpResponse.json(mockSettings)),
+  http.get('/api/v1/settings', () => HttpResponse.json(mockSettingsList)),
   http.get('/api/v1/tailoring_sessions', () => HttpResponse.json(mockHistory)),
 )
 
@@ -113,8 +118,8 @@ describe('Accessibility', () => {
   })
 
   it('SettingsPage has no a11y violations', async () => {
-    const { container, findByLabelText } = renderPage('/settings')
-    await findByLabelText('Provider')
+    const { container, findByText } = renderPage('/settings')
+    await findByText('Default')
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })

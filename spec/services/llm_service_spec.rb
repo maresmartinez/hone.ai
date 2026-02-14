@@ -3,11 +3,19 @@ require "rails_helper"
 RSpec.describe LlmService do
   let(:settings) { build(:llm_setting) }
   let(:mock_response) { double("Response", content: "Tailored resume content") }
-  let(:mock_chat) { double("Chat", with_instructions: nil, ask: mock_response) }
+  let(:mock_chat) { double("Chat", with_instructions: nil, ask: mock_response, with_temperature: nil, with_max_tokens: nil) }
 
   before do
     allow(RubyLLM).to receive(:chat).and_return(mock_chat)
     allow(mock_chat).to receive(:with_instructions).and_return(mock_chat)
+    allow(mock_chat).to receive(:with_temperature).and_return(mock_chat)
+    allow(mock_chat).to receive(:with_max_tokens).and_return(mock_chat)
+  end
+
+  describe "default settings" do
+    it "raises error when no active setting exists" do
+      expect { described_class.new }.to raise_error(RuntimeError, "No active LLM setting configured")
+    end
   end
 
   describe "#chat" do
@@ -36,6 +44,33 @@ RSpec.describe LlmService do
       service.chat(system_prompt: "test", user_prompt: "test")
 
       expect(RubyLLM).to have_received(:chat).with(model: "claude-sonnet-4-5-20250929", provider: :anthropic)
+    end
+
+    it "passes temperature to the chat" do
+      settings.temperature = 1.2
+      service = described_class.new(settings)
+
+      service.chat(system_prompt: "test", user_prompt: "test")
+
+      expect(mock_chat).to have_received(:with_temperature).with(1.2)
+    end
+
+    it "passes max_tokens when present" do
+      settings.max_tokens = 4096
+      service = described_class.new(settings)
+
+      service.chat(system_prompt: "test", user_prompt: "test")
+
+      expect(mock_chat).to have_received(:with_max_tokens).with(4096)
+    end
+
+    it "does not pass max_tokens when nil" do
+      settings.max_tokens = nil
+      service = described_class.new(settings)
+
+      service.chat(system_prompt: "test", user_prompt: "test")
+
+      expect(mock_chat).not_to have_received(:with_max_tokens)
     end
   end
 

@@ -28,11 +28,11 @@ A local web application that tailors resumes to specific job postings using LLMs
 │   │   │   └── error_handling.rb          # Global rescue_from handlers
 │   │   └── api/v1/
 │   │       ├── health_controller.rb       # GET /api/v1/health
-│   │       ├── settings_controller.rb     # GET/PATCH /api/v1/settings
+│   │       ├── settings_controller.rb     # CRUD + activate /api/v1/settings
 │   │       ├── job_scraper_controller.rb  # POST /api/v1/job_scraper
 │   │       └── tailoring_sessions_controller.rb  # CRUD sessions
 │   ├── models/
-│   │   ├── llm_setting.rb                 # Singleton LLM config (encrypted api_key)
+│   │   ├── llm_setting.rb                 # Named LLM configs (encrypted api_key, one active)
 │   │   └── tailoring_session.rb           # Resume tailoring records
 │   └── services/
 │       ├── job_scraper_service.rb          # URL → plain text extraction
@@ -63,9 +63,9 @@ A local web application that tailors resumes to specific job postings using LLMs
 │   │   ├── pages/
 │   │   │   ├── TailorPage.tsx             # Main form: resume + job desc → tailor
 │   │   │   ├── HistoryPage.tsx            # Paginated session history
-│   │   │   └── SettingsPage.tsx           # LLM provider/model/key config
+│   │   │   └── SettingsPage.tsx           # Named LLM settings list + add/edit dialog
 │   │   ├── hooks/
-│   │   │   ├── useSettings.ts             # Query + mutation for settings
+│   │   │   ├── useSettings.ts             # CRUD + activate hooks for settings
 │   │   │   ├── useJobScraper.ts           # Mutation: URL → job text
 │   │   │   ├── useTailorResume.ts         # Mutation: create tailoring session
 │   │   │   ├── useHistory.ts              # Query + delete mutation for sessions
@@ -99,8 +99,12 @@ All endpoints are under the `Api::V1` namespace at `/api/v1/`.
 | Method | Path | Purpose |
 |--------|------|---------|
 | GET | `/api/v1/health` | Health check → `{ status: "ok" }` |
-| GET | `/api/v1/settings` | Fetch LLM settings (API key masked) |
-| PATCH | `/api/v1/settings` | Update LLM settings |
+| GET | `/api/v1/settings` | List all LLM settings (API keys masked) |
+| POST | `/api/v1/settings` | Create a new LLM setting |
+| GET | `/api/v1/settings/:id` | Fetch single LLM setting |
+| PATCH | `/api/v1/settings/:id` | Update an LLM setting |
+| DELETE | `/api/v1/settings/:id` | Delete an LLM setting (204) |
+| PATCH | `/api/v1/settings/:id/activate` | Set a setting as the active one |
 | POST | `/api/v1/job_scraper` | Scrape job posting URL → plain text |
 | GET | `/api/v1/tailoring_sessions` | Paginated session list (`?page=N`) |
 | POST | `/api/v1/tailoring_sessions` | Create + execute tailoring session |
@@ -111,11 +115,11 @@ All endpoints are under the `Api::V1` namespace at `/api/v1/`.
 
 ## Models
 
-### LlmSetting (singleton)
-- **Columns**: `provider` (string, default "openai"), `model` (string, default "gpt-4o"), `api_key` (text, encrypted), `base_url` (string, nullable), `temperature` (float, default 0.7)
+### LlmSetting
+- **Columns**: `name` (string, unique, not null), `provider` (string, default "openai"), `model` (string, default "gpt-4o"), `api_key` (text, encrypted), `base_url` (string, nullable), `temperature` (float, default 0.7), `active` (boolean, default false)
 - **Encryption**: `api_key` encrypted via ActiveRecord Encryption (non-deterministic)
-- **Singleton**: enforced by validation; access via `LlmSetting.instance`
-- **Validations**: provider inclusion (`openai`, `anthropic`, `ollama`, `gemini`), temperature 0.0–2.0, URL format on `base_url`
+- **Active setting**: one setting marked `active: true` at a time; access via `LlmSetting.active_setting`; switch via `setting.activate!`
+- **Validations**: name presence + uniqueness, provider inclusion (`openai`, `anthropic`, `ollama`, `gemini`), temperature 0.0–2.0, URL format on `base_url`
 
 ### TailoringSession
 - **Columns**: `original_resume` (text), `job_description` (text), `job_url` (string, nullable), `tailored_resume` (text, nullable), `provider` (string), `model` (string), `status` (integer enum), `error_message` (text, nullable)
@@ -156,8 +160,8 @@ StrictMode → ErrorBoundary → QueryClientProvider → ThemeProvider → Route
 
 ### Key Patterns
 - **API client** (`lib/api.ts`): generic `request<T>()`, custom `ApiError` class with status + data
-- **Hooks wrap TanStack Query**: `useSettings`, `useHistory`, `useTailorResume`, `useJobScraper`
-- **Mutation cache updates**: `useUpdateSettings` uses `setQueryData` for optimistic update; `useDeleteSession` invalidates queries
+- **Hooks wrap TanStack Query**: `useSettings`, `useCreateSetting`, `useUpdateSetting`, `useDeleteSetting`, `useActivateSetting`, `useHistory`, `useTailorResume`, `useJobScraper`
+- **Mutation cache updates**: settings mutations use `invalidateQueries`; `useDeleteSession` invalidates queries
 - **Form data splitting**: SettingsPage wrapper loads data → passes to SettingsForm component (avoids useEffect sync)
 - **API key handling**: only sends `api_key` in PATCH if user modified the field (`apiKeyDirty` flag)
 - **Navigation blocking**: `useBlocker` + `beforeunload` on TailorPage when form has content
