@@ -1,6 +1,6 @@
-# Tailor AI
+# Hone AI
 
-A local web application that tailors resumes to specific job postings using LLMs. Rails API backend + React/TypeScript frontend.
+A local web application that hones resumes for specific job postings using LLMs. Rails API backend + React/TypeScript frontend.
 
 ## Tech Stack
 
@@ -30,14 +30,14 @@ A local web application that tailors resumes to specific job postings using LLMs
 │   │       ├── health_controller.rb       # GET /api/v1/health
 │   │       ├── settings_controller.rb     # CRUD + activate /api/v1/settings
 │   │       ├── job_scraper_controller.rb  # POST /api/v1/job_scraper
-│   │       └── tailoring_sessions_controller.rb  # CRUD sessions
+│   │       └── honing_sessions_controller.rb     # CRUD sessions
 │   ├── models/
 │   │   ├── llm_setting.rb                 # Named LLM configs (encrypted api_key, one active)
-│   │   └── tailoring_session.rb           # Resume tailoring records
+│   │   └── honing_session.rb              # Resume honing records
 │   └── services/
 │       ├── job_scraper_service.rb          # URL → plain text extraction
 │       ├── llm_service.rb                 # ruby_llm wrapper
-│       └── resume_tailor_service.rb       # Orchestrates tailoring flow
+│       └── resume_hone_service.rb         # Orchestrates honing flow
 ├── config/
 │   ├── routes.rb
 │   └── initializers/
@@ -57,17 +57,17 @@ A local web application that tailors resumes to specific job postings using LLMs
 │   │   │   ├── Layout.tsx                 # Sidebar + mobile sheet + theme toggle
 │   │   │   ├── ErrorBoundary.tsx          # React error boundary
 │   │   │   ├── ErrorState.tsx             # Error display card
-│   │   │   ├── ResultPanel.tsx            # Tailored resume display + copy
+│   │   │   ├── ResultPanel.tsx            # Honed resume display + copy
 │   │   │   ├── SessionCard.tsx            # History session card (expandable)
 │   │   │   └── ThemeProvider.tsx          # Light/dark/system theme via context
 │   │   ├── pages/
-│   │   │   ├── TailorPage.tsx             # Main form: resume + job desc → tailor
+│   │   │   ├── HonePage.tsx               # Main form: resume + job desc → hone
 │   │   │   ├── HistoryPage.tsx            # Paginated session history
 │   │   │   └── SettingsPage.tsx           # Named LLM settings list + add/edit dialog
 │   │   ├── hooks/
 │   │   │   ├── useSettings.ts             # CRUD + activate hooks for settings
 │   │   │   ├── useJobScraper.ts           # Mutation: URL → job text
-│   │   │   ├── useTailorResume.ts         # Mutation: create tailoring session
+│   │   │   ├── useHoneResume.ts           # Mutation: create honing session
 │   │   │   ├── useHistory.ts              # Query + delete mutation for sessions
 │   │   │   └── usePersistedForm.ts        # Debounced localStorage draft persistence
 │   │   ├── lib/
@@ -76,7 +76,7 @@ A local web application that tailors resumes to specific job postings using LLMs
 │   │   │   └── utils.ts                   # cn() helper (clsx + tailwind-merge)
 │   │   ├── types/
 │   │   │   ├── settings.ts                # Settings interface
-│   │   │   └── tailor.ts                  # TailoringSession, HistoryResponse, etc.
+│   │   │   └── hone.ts                    # HoningSession, HistoryResponse, etc.
 │   │   ├── mocks/
 │   │   │   ├── handlers.ts                # MSW request handlers for all endpoints
 │   │   │   └── server.ts                  # MSW setupServer
@@ -106,10 +106,10 @@ All endpoints are under the `Api::V1` namespace at `/api/v1/`.
 | DELETE | `/api/v1/settings/:id` | Delete an LLM setting (204) |
 | PATCH | `/api/v1/settings/:id/activate` | Set a setting as the active one |
 | POST | `/api/v1/job_scraper` | Scrape job posting URL → plain text |
-| GET | `/api/v1/tailoring_sessions` | Paginated session list (`?page=N`) |
-| POST | `/api/v1/tailoring_sessions` | Create + execute tailoring session |
-| GET | `/api/v1/tailoring_sessions/:id` | Fetch single session |
-| DELETE | `/api/v1/tailoring_sessions/:id` | Delete session (204) |
+| GET | `/api/v1/honing_sessions` | Paginated session list (`?page=N`) |
+| POST | `/api/v1/honing_sessions` | Create + execute honing session |
+| GET | `/api/v1/honing_sessions/:id` | Fetch single session |
+| DELETE | `/api/v1/honing_sessions/:id` | Delete session (204) |
 
 **Error response format**: `{ error: "message" }` or `{ errors: { field: ["messages"] } }`
 
@@ -121,8 +121,8 @@ All endpoints are under the `Api::V1` namespace at `/api/v1/`.
 - **Active setting**: one setting marked `active: true` at a time; access via `LlmSetting.active_setting`; switch via `setting.activate!`
 - **Validations**: name presence + uniqueness, provider inclusion (`openai`, `anthropic`, `ollama`, `gemini`), temperature 0.0–2.0, URL format on `base_url`
 
-### TailoringSession
-- **Columns**: `original_resume` (text), `job_description` (text), `job_url` (string, nullable), `tailored_resume` (text, nullable), `provider` (string), `model` (string), `status` (integer enum), `error_message` (text, nullable)
+### HoningSession
+- **Columns**: `original_resume` (text), `job_description` (text), `job_url` (string, nullable), `honed_resume` (text, nullable), `provider` (string), `model` (string), `status` (integer enum), `error_message` (text, nullable)
 - **Enum**: `status` → `{ pending: 0, processing: 1, completed: 2, failed: 3 }`
 - **Scopes**: `.recent` (created_at DESC), `.completed`
 - **Callback**: `before_validation :sanitize_text_fields` strips HTML tags
@@ -133,14 +133,14 @@ All endpoints are under the `Api::V1` namespace at `/api/v1/`.
 |---------|---------------|
 | `JobScraperService` | Fetches URL, parses HTML with Nokogiri, extracts text (main > article > body priority), removes nav/script/style, truncates to 15k chars. Returns `Result` data object. |
 | `LlmService` | Configures ruby_llm per provider, sends system + user prompts, returns response text. |
-| `ResumeTailorService` | Takes a `TailoringSession`, transitions status (pending → processing → completed/failed), calls `LlmService` with tailoring prompts, saves result. |
+| `ResumeHoneService` | Takes a `HoningSession`, transitions status (pending → processing → completed/failed), calls `LlmService` with honing prompts, saves result. |
 
 Services use `#call` instance method. `JobScraperService` returns a `Data.define(:success?, :text, :error)` result object.
 
 ## Frontend Architecture
 
 ### Routing (React Router v7, data router)
-- `/` → TailorPage
+- `/` → HonePage
 - `/history` → HistoryPage
 - `/settings` → SettingsPage
 - Layout wraps all routes (sidebar nav + theme toggle)
@@ -160,11 +160,11 @@ StrictMode → ErrorBoundary → QueryClientProvider → ThemeProvider → Route
 
 ### Key Patterns
 - **API client** (`lib/api.ts`): generic `request<T>()`, custom `ApiError` class with status + data
-- **Hooks wrap TanStack Query**: `useSettings`, `useCreateSetting`, `useUpdateSetting`, `useDeleteSetting`, `useActivateSetting`, `useHistory`, `useTailorResume`, `useJobScraper`
+- **Hooks wrap TanStack Query**: `useSettings`, `useCreateSetting`, `useUpdateSetting`, `useDeleteSetting`, `useActivateSetting`, `useHistory`, `useHoneResume`, `useJobScraper`
 - **Mutation cache updates**: settings mutations use `invalidateQueries`; `useDeleteSession` invalidates queries
 - **Form data splitting**: SettingsPage wrapper loads data → passes to SettingsForm component (avoids useEffect sync)
 - **API key handling**: only sends `api_key` in PATCH if user modified the field (`apiKeyDirty` flag)
-- **Navigation blocking**: `useBlocker` + `beforeunload` on TailorPage when form has content
+- **Navigation blocking**: `useBlocker` + `beforeunload` on HonePage when form has content
 - **Responsive layout**: desktop sidebar, mobile Sheet drawer
 
 ### shadcn/ui Components in Use

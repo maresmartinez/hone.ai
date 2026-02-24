@@ -5,17 +5,17 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface ResultPanelProps {
-  tailoredResume: string
+  honedResume: string
   provider: string
   model: string
   onReset: () => void
 }
 
-export function ResultPanel({ tailoredResume, provider, model, onReset }: ResultPanelProps): React.JSX.Element {
+export function ResultPanel({ honedResume, provider, model, onReset }: ResultPanelProps): React.JSX.Element {
   const [copied, setCopied] = useState(false)
 
   function handleCopy(): void {
-    navigator.clipboard.writeText(tailoredResume)
+    navigator.clipboard.writeText(honedResume)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -24,13 +24,13 @@ export function ResultPanel({ tailoredResume, provider, model, onReset }: Result
     <Card className="animate-in fade-in-0 slide-in-from-bottom-4">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <CardTitle>Tailored Resume</CardTitle>
+          <CardTitle>Honed Resume</CardTitle>
           <Badge variant="secondary">{provider} / {model}</Badge>
         </div>
       </CardHeader>
       <CardContent>
         <div className="max-h-[400px] overflow-y-auto whitespace-pre-wrap rounded-md border bg-muted/50 p-4 text-sm">
-          {tailoredResume}
+          {honedResume}
         </div>
       </CardContent>
       <CardFooter className="gap-2">
@@ -48,7 +48,7 @@ export function ResultPanel({ tailoredResume, provider, model, onReset }: Result
           )}
         </Button>
         <Button variant="outline" onClick={onReset}>
-          New Tailoring
+          New Session
         </Button>
       </CardFooter>
     </Card>

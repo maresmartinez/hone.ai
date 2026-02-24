@@ -27,7 +27,7 @@ export const mockSession = {
   original_resume: 'My resume content',
   job_description: 'A job description for testing',
   job_url: null,
-  tailored_resume: '# Tailored Resume\nExperienced engineer...',
+  honed_resume: '# Honed Resume\nExperienced engineer...',
   provider: 'openai',
   model: 'gpt-4o',
   status: 'completed' as const,
@@ -92,22 +92,22 @@ export const handlers = [
     return HttpResponse.json({ text: 'Scraped job description from URL' })
   }),
 
-  http.post('/api/v1/tailoring_sessions', async ({ request }) => {
-    const body = (await request.json()) as { tailoring_session: Record<string, unknown> }
+  http.post('/api/v1/honing_sessions', async ({ request }) => {
+    const body = (await request.json()) as { honing_session: Record<string, unknown> }
     return HttpResponse.json(
       {
         ...mockSession,
-        original_resume: body.tailoring_session.original_resume,
-        job_description: body.tailoring_session.job_description,
-        job_url: body.tailoring_session.job_url ?? null,
+        original_resume: body.honing_session.original_resume,
+        job_description: body.honing_session.job_description,
+        job_url: body.honing_session.job_url ?? null,
       },
       { status: 201 },
     )
   }),
 
-  http.get('/api/v1/tailoring_sessions', () => {
+  http.get('/api/v1/honing_sessions', () => {
     return HttpResponse.json({
-      tailoring_sessions: [
+      honing_sessions: [
         mockSession,
         { ...mockSession, id: 2, created_at: '2025-01-14T10:00:00Z' },
       ],
@@ -115,11 +115,11 @@ export const handlers = [
     })
   }),
 
-  http.get('/api/v1/tailoring_sessions/:id', ({ params }) => {
+  http.get('/api/v1/honing_sessions/:id', ({ params }) => {
     return HttpResponse.json({ ...mockSession, id: Number(params.id) })
   }),
 
-  http.delete('/api/v1/tailoring_sessions/:id', () => {
+  http.delete('/api/v1/honing_sessions/:id', () => {
     return new HttpResponse(null, { status: 204 })
   }),
 ]

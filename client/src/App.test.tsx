@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
-import TailorPage from '@/pages/TailorPage'
+import HonePage from '@/pages/HonePage'
 import HistoryPage from '@/pages/HistoryPage'
 import SettingsPage from '@/pages/SettingsPage'
 
@@ -12,7 +12,7 @@ const routes = [
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <TailorPage /> },
+      { path: '/', element: <HonePage /> },
       { path: '/history', element: <HistoryPage /> },
       { path: '/settings', element: <SettingsPage /> },
     ],
@@ -40,9 +40,9 @@ beforeEach(() => {
 })
 
 describe('App routing', () => {
-  it('renders Tailor page at /', () => {
+  it('renders Hone page at /', () => {
     renderWithRoute('/')
-    expect(screen.getByRole('heading', { name: /tailor/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /hone/i })).toBeInTheDocument()
   })
 
   it('renders History page at /history', () => {

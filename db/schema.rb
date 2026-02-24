@@ -10,9 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_14_002547) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_24_183151) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "honing_sessions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "error_message"
+    t.text "honed_resume"
+    t.text "job_description", null: false
+    t.string "job_url"
+    t.string "model", null: false
+    t.text "original_resume", null: false
+    t.string "provider", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+  end
 
   create_table "llm_settings", force: :cascade do |t|
     t.boolean "active", default: false, null: false
@@ -26,18 +39,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_14_002547) do
     t.float "temperature", default: 0.7, null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_llm_settings_on_name", unique: true
-  end
-
-  create_table "tailoring_sessions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "error_message"
-    t.text "job_description", null: false
-    t.string "job_url"
-    t.string "model", null: false
-    t.text "original_resume", null: false
-    t.string "provider", null: false
-    t.integer "status", default: 0, null: false
-    t.text "tailored_resume"
-    t.datetime "updated_at", null: false
   end
 end

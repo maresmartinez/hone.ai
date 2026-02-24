@@ -8,11 +8,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
-import TailorPage from '@/pages/TailorPage'
+import HonePage from '@/pages/HonePage'
 import HistoryPage from '@/pages/HistoryPage'
 import SettingsPage from '@/pages/SettingsPage'
 import type { Settings } from '@/types/settings'
-import type { HistoryResponse } from '@/types/tailor'
+import type { HistoryResponse } from '@/types/hone'
 
 expect.extend(matchers)
 
@@ -30,13 +30,13 @@ const mockSettingsList: Settings[] = [
 ]
 
 const mockHistory: HistoryResponse = {
-  tailoring_sessions: [
+  honing_sessions: [
     {
       id: 1,
       original_resume: 'My resume',
       job_description: 'Job description here',
       job_url: null,
-      tailored_resume: 'Tailored resume',
+      honed_resume: 'Honed resume',
       provider: 'openai',
       model: 'gpt-4o',
       status: 'completed',
@@ -48,13 +48,13 @@ const mockHistory: HistoryResponse = {
 }
 
 const emptyHistory: HistoryResponse = {
-  tailoring_sessions: [],
+  honing_sessions: [],
   meta: { total: 0, page: 1, per_page: 20 },
 }
 
 const server = setupServer(
   http.get('/api/v1/settings', () => HttpResponse.json(mockSettingsList)),
-  http.get('/api/v1/tailoring_sessions', () => HttpResponse.json(mockHistory)),
+  http.get('/api/v1/honing_sessions', () => HttpResponse.json(mockHistory)),
 )
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }))
@@ -75,7 +75,7 @@ function renderPage(route: string): ReturnType<typeof render> {
       {
         element: <Layout />,
         children: [
-          { path: '/', element: <TailorPage /> },
+          { path: '/', element: <HonePage /> },
           { path: '/history', element: <HistoryPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
@@ -94,7 +94,7 @@ function renderPage(route: string): ReturnType<typeof render> {
 }
 
 describe('Accessibility', () => {
-  it('TailorPage has no a11y violations', async () => {
+  it('HonePage has no a11y violations', async () => {
     const { container } = renderPage('/')
     const results = await axe(container)
     expect(results).toHaveNoViolations()
@@ -109,10 +109,10 @@ describe('Accessibility', () => {
 
   it('HistoryPage empty state has no a11y violations', async () => {
     server.use(
-      http.get('/api/v1/tailoring_sessions', () => HttpResponse.json(emptyHistory)),
+      http.get('/api/v1/honing_sessions', () => HttpResponse.json(emptyHistory)),
     )
     const { container, findByText } = renderPage('/history')
-    await findByText('No tailoring sessions yet.')
+    await findByText('No sessions yet.')
     const results = await axe(container)
     expect(results).toHaveNoViolations()
   })

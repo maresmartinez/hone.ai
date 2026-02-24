@@ -1,4 +1,4 @@
-export interface TailorFormData {
+export interface HoneFormData {
   resume: string
   jobDescription: string
   jobUrl?: string
@@ -8,12 +8,12 @@ export interface ScrapeResult {
   text: string
 }
 
-export interface TailoringSession {
+export interface HoningSession {
   id: number
   original_resume: string
   job_description: string
   job_url: string | null
-  tailored_resume: string | null
+  honed_resume: string | null
   provider: string
   model: string
   status: 'pending' | 'processing' | 'completed' | 'failed'
@@ -22,6 +22,6 @@ export interface TailoringSession {
 }
 
 export interface HistoryResponse {
-  tailoring_sessions: TailoringSession[]
+  honing_sessions: HoningSession[]
   meta: { total: number; page: number; per_page: number }
 }

@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe ResumeTailorService do
-  let(:session) { create(:tailoring_session) }
+RSpec.describe ResumeHoneService do
+  let(:session) { create(:honing_session) }
   let(:llm_service) { instance_double(LlmService) }
 
   before do
@@ -18,10 +18,10 @@ RSpec.describe ResumeTailorService do
       expect(session.reload.status).to eq("completed")
     end
 
-    it "saves the tailored resume to the session" do
+    it "saves the honed resume to the session" do
       described_class.new(session).call
 
-      expect(session.reload.tailored_resume).to eq("# Tailored Resume\nSenior Software Engineer...")
+      expect(session.reload.honed_resume).to eq("# Tailored Resume\nSenior Software Engineer...")
     end
 
     it "passes system and user prompts to the LLM service" do

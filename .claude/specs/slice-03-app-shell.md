@@ -17,9 +17,9 @@ Build the frontend application shell: layout with sidebar navigation, React Rout
 - Sidebar on the left (fixed width ~240px on desktop)
 - Main content area takes remaining width
 - Sidebar collapses to a hamburger menu on mobile (`md:` breakpoint)
-- App title "Tailor AI" at top of sidebar
+- App title "Hone AI" at top of sidebar
 - Navigation links:
-  - **Tailor** (`/`) — FileText icon
+  - **Hone** (`/`) — FileText icon
   - **History** (`/history`) — Clock icon
   - **Settings** (`/settings`) — Settings icon
 - Active link is visually highlighted

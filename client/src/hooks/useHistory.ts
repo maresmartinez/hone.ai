@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import type { HistoryResponse } from '@/types/tailor'
+import type { HistoryResponse } from '@/types/hone'
 
 export function useHistory(page = 1): ReturnType<typeof useQuery<HistoryResponse>> {
   return useQuery<HistoryResponse>({
-    queryKey: ['tailoring_sessions', page],
-    queryFn: () => api.get<HistoryResponse>(`/tailoring_sessions?page=${page}`),
+    queryKey: ['honing_sessions', page],
+    queryFn: () => api.get<HistoryResponse>(`/honing_sessions?page=${page}`),
   })
 }
 
@@ -13,9 +13,9 @@ export function useDeleteSession(): ReturnType<typeof useMutation<void, Error, n
   const queryClient = useQueryClient()
 
   return useMutation<void, Error, number>({
-    mutationFn: (id) => api.delete<void>(`/tailoring_sessions/${id}`),
+    mutationFn: (id) => api.delete<void>(`/honing_sessions/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tailoring_sessions'] })
+      queryClient.invalidateQueries({ queryKey: ['honing_sessions'] })
     },
   })
 }

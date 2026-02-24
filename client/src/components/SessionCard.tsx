@@ -3,14 +3,14 @@ import { ChevronDown, ChevronUp, Copy, Check, Trash2 } from 'lucide-react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import type { TailoringSession } from '@/types/tailor'
+import type { HoningSession } from '@/types/hone'
 
 interface SessionCardProps {
-  session: TailoringSession
+  session: HoningSession
   onDelete: (id: number) => void
 }
 
-const STATUS_COLORS: Record<TailoringSession['status'], string> = {
+const STATUS_COLORS: Record<HoningSession['status'], string> = {
   completed: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
   failed: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   processing: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
@@ -37,8 +37,8 @@ export function SessionCard({ session, onDelete }: SessionCardProps): React.JSX.
   const [copied, setCopied] = useState(false)
 
   function handleCopy(): void {
-    if (session.tailored_resume) {
-      navigator.clipboard.writeText(session.tailored_resume)
+    if (session.honed_resume) {
+      navigator.clipboard.writeText(session.honed_resume)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -82,10 +82,10 @@ export function SessionCard({ session, onDelete }: SessionCardProps): React.JSX.
             </div>
           </div>
 
-          {session.tailored_resume && (
+          {session.honed_resume && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-sm font-medium">Tailored Resume</h3>
+                <h3 className="text-sm font-medium">Honed Resume</h3>
                 <Button variant="outline" size="sm" onClick={handleCopy}>
                   {copied ? (
                     <>
@@ -101,7 +101,7 @@ export function SessionCard({ session, onDelete }: SessionCardProps): React.JSX.
                 </Button>
               </div>
               <div className="whitespace-pre-wrap rounded-md border bg-muted/50 p-3 text-sm max-h-[300px] overflow-y-auto">
-                {session.tailored_resume}
+                {session.honed_resume}
               </div>
             </div>
           )}

@@ -46,8 +46,8 @@ describe('History Flow', () => {
     const expandButtons = screen.getAllByRole('button', { name: /expand/i })
     await user.click(expandButtons[0])
 
-    // Should see tailored resume in expanded card
-    await screen.findByText('Tailored Resume')
+    // Should see honed resume in expanded card
+    await screen.findByText('Honed Resume')
 
     // Copy button
     const copyButton = screen.getByRole('button', { name: /copy/i })
@@ -63,15 +63,15 @@ describe('History Flow', () => {
 
     // After delete, MSW returns one less session
     server.use(
-      http.get('/api/v1/tailoring_sessions', () => {
+      http.get('/api/v1/honing_sessions', () => {
         return HttpResponse.json({
-          tailoring_sessions: [
+          honing_sessions: [
             {
               id: 2,
               original_resume: 'My resume content',
               job_description: 'A job description for testing',
               job_url: null,
-              tailored_resume: '# Tailored Resume\nExperienced engineer...',
+              honed_resume: '# Honed Resume\nExperienced engineer...',
               provider: 'openai',
               model: 'gpt-4o',
               status: 'completed',

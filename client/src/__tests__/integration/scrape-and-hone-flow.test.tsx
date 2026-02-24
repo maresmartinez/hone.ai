@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
-import TailorPage from '@/pages/TailorPage'
+import HonePage from '@/pages/HonePage'
 import { server } from '@/mocks/server'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }))
@@ -17,12 +17,12 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-function renderTailor(): ReturnType<typeof render> {
+function renderHone(): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const router = createMemoryRouter(
-    [{ element: <Layout />, children: [{ path: '/', element: <TailorPage /> }] }],
+    [{ element: <Layout />, children: [{ path: '/', element: <HonePage /> }] }],
     { initialEntries: ['/'] },
   )
   return render(
@@ -35,10 +35,10 @@ function renderTailor(): ReturnType<typeof render> {
   )
 }
 
-describe('Scrape and Tailor Flow', () => {
-  it('enters URL, fetches job description, then tailors resume', async () => {
+describe('Scrape and Hone Flow', () => {
+  it('enters URL, fetches job description, then hones resume', async () => {
     const user = userEvent.setup()
-    renderTailor()
+    renderHone()
 
     // Fill in resume
     await user.type(
@@ -56,11 +56,11 @@ describe('Scrape and Tailor Flow', () => {
     // Should switch to paste tab and show scraped content
     await screen.findByDisplayValue('Scraped job description from URL')
 
-    // Now tailor
-    await user.click(screen.getByRole('button', { name: /tailor resume/i }))
+    // Now hone
+    await user.click(screen.getByRole('button', { name: /hone resume/i }))
 
     // Wait for result
-    await screen.findByText('Tailored Resume')
+    await screen.findByText('Honed Resume')
     expect(screen.getByText(/Experienced engineer/)).toBeInTheDocument()
   })
 })

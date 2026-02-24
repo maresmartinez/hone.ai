@@ -56,7 +56,7 @@ Designer slice focused on visual refinement, responsive layout audit, micro-inte
 ### Branding
 
 - Favicon: simple "T" lettermark or scissors icon (SVG)
-- Page title: "Tailor AI" (set in `index.html`)
+- Page title: "Hone AI" (set in `index.html`)
 - Meta description for the app
 
 ### Dark Mode Refinement

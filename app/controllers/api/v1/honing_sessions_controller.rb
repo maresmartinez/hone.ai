@@ -1,16 +1,16 @@
 module Api
   module V1
-    class TailoringSessionsController < ApplicationController
+    class HoningSessionsController < ApplicationController
       def index
         page = (params[:page] || 1).to_i
         per_page = (params[:per_page] || 20).to_i
 
-        sessions = TailoringSession.recent
+        sessions = HoningSession.recent
         total = sessions.count
         paginated = sessions.offset((page - 1) * per_page).limit(per_page)
 
         render json: {
-          tailoring_sessions: paginated.map { |s| serialize_session(s) },
+          honing_sessions: paginated.map { |s| serialize_session(s) },
           meta: { total: total, page: page, per_page: per_page }
         }
       end
@@ -22,7 +22,7 @@ module Api
                         status: :unprocessable_entity
         end
 
-        session = TailoringSession.new(session_params)
+        session = HoningSession.new(session_params)
         session.provider = settings.provider
         session.model = settings.model
 
@@ -31,19 +31,19 @@ module Api
         end
 
         session.save!
-        ResumeTailorService.new(session).call
+        ResumeHoneService.new(session).call
         session.reload
 
         render json: serialize_session(session), status: :created
       end
 
       def show
-        session = TailoringSession.find(params[:id])
+        session = HoningSession.find(params[:id])
         render json: serialize_session(session)
       end
 
       def destroy
-        session = TailoringSession.find(params[:id])
+        session = HoningSession.find(params[:id])
         session.destroy!
         head :no_content
       end
@@ -51,7 +51,7 @@ module Api
       private
 
       def session_params
-        permitted = params.require(:tailoring_session).permit(:original_resume, :job_description, :job_url)
+        permitted = params.require(:honing_session).permit(:original_resume, :job_description, :job_url)
         permitted[:original_resume] = permitted[:original_resume]&.strip
         permitted[:job_description] = permitted[:job_description]&.strip
         permitted
@@ -63,7 +63,7 @@ module Api
           original_resume: session.original_resume,
           job_description: session.job_description,
           job_url: session.job_url,
-          tailored_resume: session.tailored_resume,
+          honed_resume: session.honed_resume,
           provider: session.provider,
           model: session.model,
           status: session.status,

@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
-import TailorPage from '@/pages/TailorPage'
+import HonePage from '@/pages/HonePage'
 import { server } from '@/mocks/server'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }))
@@ -17,12 +17,12 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-function renderTailor(): ReturnType<typeof render> {
+function renderHone(): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const router = createMemoryRouter(
-    [{ element: <Layout />, children: [{ path: '/', element: <TailorPage /> }] }],
+    [{ element: <Layout />, children: [{ path: '/', element: <HonePage /> }] }],
     { initialEntries: ['/'] },
   )
   return render(
@@ -35,10 +35,10 @@ function renderTailor(): ReturnType<typeof render> {
   )
 }
 
-describe('Tailor Flow', () => {
-  it('pastes resume and job description, tailors, and shows result', async () => {
+describe('Hone Flow', () => {
+  it('pastes resume and job description, hones, and shows result', async () => {
     const user = userEvent.setup()
-    renderTailor()
+    renderHone()
 
     // Fill in resume
     const resumeArea = screen.getByLabelText('Your Resume')
@@ -48,11 +48,11 @@ describe('Tailor Flow', () => {
     const jobDescArea = screen.getByLabelText('Job Description')
     await user.type(jobDescArea, 'Looking for a senior engineer with backend experience in distributed systems')
 
-    // Click Tailor Resume
-    await user.click(screen.getByRole('button', { name: /tailor resume/i }))
+    // Click Hone Resume
+    await user.click(screen.getByRole('button', { name: /hone resume/i }))
 
     // Wait for result
-    await screen.findByText('Tailored Resume')
+    await screen.findByText('Honed Resume')
     expect(screen.getByText(/Experienced engineer/)).toBeInTheDocument()
 
     // Copy button should exist

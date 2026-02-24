@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { toast } from 'sonner'
 import HistoryPage from './HistoryPage'
-import type { TailoringSession, HistoryResponse } from '@/types/tailor'
+import type { HoningSession, HistoryResponse } from '@/types/hone'
 
 vi.mock('sonner', () => ({
   toast: {
@@ -23,12 +23,12 @@ vi.mock('@/hooks/useHistory', () => ({
   useDeleteSession: (...args: unknown[]) => mockUseDeleteSession(...args),
 }))
 
-const completedSession: TailoringSession = {
+const completedSession: HoningSession = {
   id: 1,
   original_resume: '# John Doe\nSoftware Engineer',
   job_description: 'We are looking for a senior developer with React experience.',
   job_url: 'https://example.com/jobs/1',
-  tailored_resume: '# John Doe\nSenior React Developer with extensive experience.',
+  honed_resume: '# John Doe\nSenior React Developer with extensive experience.',
   provider: 'openai',
   model: 'gpt-4o',
   status: 'completed',
@@ -36,12 +36,12 @@ const completedSession: TailoringSession = {
   created_at: '2025-01-15T15:42:00Z',
 }
 
-const failedSession: TailoringSession = {
+const failedSession: HoningSession = {
   id: 2,
   original_resume: '# Jane Smith\nDeveloper',
   job_description: 'Backend engineer needed for distributed systems work.',
   job_url: null,
-  tailored_resume: null,
+  honed_resume: null,
   provider: 'anthropic',
   model: 'claude-3-opus',
   status: 'failed',
@@ -50,7 +50,7 @@ const failedSession: TailoringSession = {
 }
 
 const defaultData: HistoryResponse = {
-  tailoring_sessions: [completedSession, failedSession],
+  honing_sessions: [completedSession, failedSession],
   meta: { total: 2, page: 1, per_page: 20 },
 }
 
@@ -91,13 +91,13 @@ describe('HistoryPage', () => {
 
   it('shows empty state when no sessions', () => {
     mockUseHistory.mockReturnValue({
-      data: { tailoring_sessions: [], meta: { total: 0, page: 1, per_page: 20 } },
+      data: { honing_sessions: [], meta: { total: 0, page: 1, per_page: 20 } },
       isLoading: false,
     })
     renderHistoryPage()
 
-    expect(screen.getByText(/no tailoring sessions yet/i)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /start tailoring/i })).toHaveAttribute('href', '/tailor')
+    expect(screen.getByText(/no sessions yet/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /get started/i })).toHaveAttribute('href', '/')
   })
 
   it('renders session cards for each session', () => {
@@ -123,7 +123,7 @@ describe('HistoryPage', () => {
     const expandButtons = screen.getAllByRole('button', { name: /expand/i })
     await user.click(expandButtons[0])
 
-    expect(screen.getByText('Tailored Resume')).toBeInTheDocument()
+    expect(screen.getByText('Honed Resume')).toBeInTheDocument()
     expect(screen.getByText(/Senior React Developer with extensive experience/)).toBeInTheDocument()
   })
 
@@ -136,7 +136,7 @@ describe('HistoryPage', () => {
 
     await user.click(screen.getByRole('button', { name: /copy/i }))
     const clipboardText = await navigator.clipboard.readText()
-    expect(clipboardText).toBe(completedSession.tailored_resume)
+    expect(clipboardText).toBe(completedSession.honed_resume)
   })
 
   it('delete button opens confirmation dialog', async () => {

@@ -13,7 +13,7 @@ import { useTheme } from '@/components/ThemeProvider'
 import { cn } from '@/lib/utils'
 
 const navItems = [
-  { to: '/', label: 'Tailor', icon: FileText },
+  { to: '/', label: 'Hone', icon: FileText },
   { to: '/history', label: 'History', icon: Clock },
   { to: '/settings', label: 'Settings', icon: Settings },
 ] as const
@@ -80,7 +80,7 @@ export default function Layout(): React.JSX.Element {
       {/* Desktop sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:bg-sidebar md:text-sidebar-foreground">
         <div className="flex h-full flex-col px-4 py-6">
-          <div className="mb-6 text-lg font-bold">Tailor AI</div>
+          <div className="mb-6 text-lg font-bold">Hone AI</div>
           <NavLinks />
           <div className="mt-auto">
             <Separator className="mb-4" />
@@ -100,7 +100,7 @@ export default function Layout(): React.JSX.Element {
             </SheetTrigger>
             <SheetContent side="left" className="w-60 p-0">
               <div className="flex h-full flex-col px-4 py-6">
-                <SheetTitle className="mb-6 text-lg font-bold">Tailor AI</SheetTitle>
+                <SheetTitle className="mb-6 text-lg font-bold">Hone AI</SheetTitle>
                 <NavLinks onClick={() => setSheetOpen(false)} />
                 <div className="mt-auto">
                   <Separator className="mb-4" />
@@ -109,7 +109,7 @@ export default function Layout(): React.JSX.Element {
               </div>
             </SheetContent>
           </Sheet>
-          <span className="text-sm font-semibold">Tailor AI</span>
+          <span className="text-sm font-semibold">Hone AI</span>
         </header>
 
         <main id="main-content" className="flex-1 p-6">

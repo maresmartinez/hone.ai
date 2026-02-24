@@ -14,7 +14,7 @@ Rails.application.routes.draw do
         end
       end
       post "job_scraper", to: "job_scraper#create"
-      resources :tailoring_sessions, only: [ :create, :show, :index, :destroy ]
+      resources :honing_sessions, only: [ :create, :show, :index, :destroy ]
     end
   end
 end

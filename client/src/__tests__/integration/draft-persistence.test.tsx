@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Layout from '@/components/Layout'
-import TailorPage from '@/pages/TailorPage'
+import HonePage from '@/pages/HonePage'
 import { server } from '@/mocks/server'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }))
@@ -17,12 +17,12 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-function renderTailor(): ReturnType<typeof render> {
+function renderHone(): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   const router = createMemoryRouter(
-    [{ element: <Layout />, children: [{ path: '/', element: <TailorPage /> }] }],
+    [{ element: <Layout />, children: [{ path: '/', element: <HonePage /> }] }],
     { initialEntries: ['/'] },
   )
   return render(
@@ -38,7 +38,7 @@ function renderTailor(): ReturnType<typeof render> {
 describe('Draft Persistence', () => {
   it('saves draft to localStorage and restores on remount', async () => {
     const user = userEvent.setup()
-    renderTailor()
+    renderHone()
 
     // Type in resume
     await user.type(
@@ -64,7 +64,7 @@ describe('Draft Persistence', () => {
 
     // Unmount and remount to simulate "reload"
     cleanup()
-    renderTailor()
+    renderHone()
 
     // Fields should have the persisted values
     await waitFor(() => {
@@ -73,10 +73,10 @@ describe('Draft Persistence', () => {
     expect(screen.getByLabelText('Job Description')).toHaveValue('Persisted job description for testing')
 
     // Submit
-    await user.click(screen.getByRole('button', { name: /tailor resume/i }))
+    await user.click(screen.getByRole('button', { name: /hone resume/i }))
 
     // Wait for result
-    await screen.findByText('Tailored Resume')
+    await screen.findByText('Honed Resume')
 
     // Draft should be cleared
     expect(localStorage.getItem('tailor-form-draft')).toBeNull()

@@ -24,7 +24,7 @@ describe('Layout', () => {
   it('renders sidebar with all 3 nav links', () => {
     renderLayout()
 
-    expect(screen.getByRole('link', { name: /tailor/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /hone/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /history/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /settings/i })).toBeInTheDocument()
   })
@@ -35,7 +35,7 @@ describe('Layout', () => {
     const settingsLink = screen.getByRole('link', { name: /settings/i })
     expect(settingsLink.className).toContain('bg-accent')
 
-    const tailorLink = screen.getByRole('link', { name: /tailor/i })
+    const tailorLink = screen.getByRole('link', { name: /hone/i })
     expect(tailorLink.className).toContain('text-muted-foreground')
   })
 

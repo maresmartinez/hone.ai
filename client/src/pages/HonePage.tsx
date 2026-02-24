@@ -3,7 +3,7 @@ import { useBlocker } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { useJobScraper } from '@/hooks/useJobScraper'
-import { useTailorResume } from '@/hooks/useTailorResume'
+import { useHoneResume } from '@/hooks/useHoneResume'
 import { usePersistedForm } from '@/hooks/usePersistedForm'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -19,14 +19,14 @@ function extractErrorMessage(error: Error): string {
   if (error instanceof ApiError && typeof error.data.error === 'string') {
     return error.data.error
   }
-  return 'Failed to tailor resume. Please try again.'
+  return 'Failed to hone resume. Please try again.'
 }
 
 function isValidUrl(url: string): boolean {
   return /^https?:\/\/.+/i.test(url.trim())
 }
 
-export default function TailorPage(): React.JSX.Element {
+export default function HonePage(): React.JSX.Element {
   const [resume, setResume] = useState('')
   const [jobDescription, setJobDescription] = useState('')
   const [jobUrl, setJobUrl] = useState('')
@@ -51,10 +51,10 @@ export default function TailorPage(): React.JSX.Element {
   }, [initialized, initialValues])
 
   const scraper = useJobScraper()
-  const tailor = useTailorResume()
+  const hone = useHoneResume()
 
   const hasContent = resume.trim().length > 0 || jobDescription.trim().length > 0
-  const shouldWarn = hasContent && !tailor.isSuccess
+  const shouldWarn = hasContent && !hone.isSuccess
 
   // beforeunload warning
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function TailorPage(): React.JSX.Element {
   }
 
   function handleSubmit(): void {
-    tailor.mutate(
+    hone.mutate(
       {
         original_resume: resume,
         job_description: jobDescription,
@@ -111,7 +111,7 @@ export default function TailorPage(): React.JSX.Element {
     setJobDescription('')
     setJobUrl('')
     setActiveTab('paste')
-    tailor.reset()
+    hone.reset()
     clearDraft()
   }
 
@@ -121,7 +121,7 @@ export default function TailorPage(): React.JSX.Element {
     el.style.height = Math.min(el.scrollHeight, 600) + 'px'
   }, [])
 
-  const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0 && !tailor.isPending
+  const canSubmit = resume.trim().length > 0 && jobDescription.trim().length > 0 && !hone.isPending
 
   const resumeWarning = resume.length > 0 && resume.length < 50
   const jobDescWarning = jobDescription.length > 0 && jobDescription.length < 50
@@ -129,7 +129,7 @@ export default function TailorPage(): React.JSX.Element {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Tailor Resume</h1>
+      <h1 className="text-2xl font-bold mb-6">Hone Resume</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left column — Resume */}
@@ -142,7 +142,7 @@ export default function TailorPage(): React.JSX.Element {
             onInput={autoResize}
             placeholder="Paste your resume here..."
             className="min-h-[300px]"
-            readOnly={tailor.isPending}
+            readOnly={hone.isPending}
           />
           <p className="text-sm text-muted-foreground">
             {resume.length} characters
@@ -169,7 +169,7 @@ export default function TailorPage(): React.JSX.Element {
                 onInput={autoResize}
                 placeholder="Paste the job description here..."
                 className="min-h-[300px]"
-                readOnly={tailor.isPending}
+                readOnly={hone.isPending}
               />
               {jobDescWarning && (
                 <p className="text-sm text-yellow-600 dark:text-yellow-400">Job description seems too short</p>
@@ -217,18 +217,18 @@ export default function TailorPage(): React.JSX.Element {
         disabled={!canSubmit}
         onClick={handleSubmit}
       >
-        {tailor.isPending ? (
+        {hone.isPending ? (
           <>
             <Loader2 className="size-4 animate-spin mr-2" />
-            Tailoring...
+            Honing...
           </>
         ) : (
-          'Tailor Resume'
+          'Hone Resume'
         )}
       </Button>
 
       {/* Loading state */}
-      {tailor.isPending && (
+      {hone.isPending && (
         <div className="mt-6 space-y-3">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-[200px] w-full" />
@@ -239,35 +239,35 @@ export default function TailorPage(): React.JSX.Element {
       )}
 
       {/* Success — completed result */}
-      {tailor.isSuccess && tailor.data.tailored_resume && (
+      {hone.isSuccess && hone.data.honed_resume && (
         <div className="mt-6">
           <ResultPanel
-            tailoredResume={tailor.data.tailored_resume}
-            provider={tailor.data.provider}
-            model={tailor.data.model}
+            honedResume={hone.data.honed_resume}
+            provider={hone.data.provider}
+            model={hone.data.model}
             onReset={handleReset}
           />
         </div>
       )}
 
       {/* Success — but backend marked as failed */}
-      {tailor.isSuccess && tailor.data.status === 'failed' && (
+      {hone.isSuccess && hone.data.status === 'failed' && (
         <div className="mt-6">
           <ErrorState
-            message={tailor.data.error_message ?? 'Tailoring failed'}
+            message={hone.data.error_message ?? 'Honing failed'}
             onRetry={handleSubmit}
-            onEdit={() => tailor.reset()}
+            onEdit={() => hone.reset()}
           />
         </div>
       )}
 
       {/* HTTP error */}
-      {tailor.isError && (
+      {hone.isError && (
         <div className="mt-6">
           <ErrorState
-            message={extractErrorMessage(tailor.error)}
+            message={extractErrorMessage(hone.error)}
             onRetry={handleSubmit}
-            onEdit={() => tailor.reset()}
+            onEdit={() => hone.reset()}
           />
         </div>
       )}

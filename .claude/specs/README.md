@@ -1,6 +1,6 @@
-# Tailor AI — Spec Overview
+# Hone AI — Spec Overview
 
-A local web application that tailors resumes for specific job postings using LLMs.
+A local web application that hones resumes for specific job postings using LLMs.
 
 ## Tech Stack
 

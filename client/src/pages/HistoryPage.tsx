@@ -52,16 +52,16 @@ export default function HistoryPage(): React.JSX.Element {
             <Skeleton key={i} className="h-24 w-full" />
           ))}
         </div>
-      ) : !data || data.tailoring_sessions.length === 0 ? (
+      ) : !data || data.honing_sessions.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-muted-foreground mb-4">No tailoring sessions yet.</p>
-          <Link to="/tailor">
-            <Button variant="outline">Start Tailoring</Button>
+          <p className="text-muted-foreground mb-4">No sessions yet.</p>
+          <Link to="/">
+            <Button variant="outline">Get Started</Button>
           </Link>
         </div>
       ) : (
         <div className="space-y-4">
-          {data.tailoring_sessions.map((session) => (
+          {data.honing_sessions.map((session) => (
             <SessionCard
               key={session.id}
               session={session}

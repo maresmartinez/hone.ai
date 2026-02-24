@@ -2,14 +2,14 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SessionCard } from './SessionCard'
-import type { TailoringSession } from '@/types/tailor'
+import type { HoningSession } from '@/types/hone'
 
-const baseSession: TailoringSession = {
+const baseSession: HoningSession = {
   id: 1,
   original_resume: '# John Doe\nSoftware Engineer',
   job_description: 'We are looking for a senior developer with experience in React and TypeScript.',
   job_url: 'https://example.com/jobs/1',
-  tailored_resume: '# John Doe\nSenior Software Engineer with React and TypeScript expertise.',
+  honed_resume: '# John Doe\nSenior Software Engineer with React and TypeScript expertise.',
   provider: 'openai',
   model: 'gpt-4o',
   status: 'completed',
@@ -40,18 +40,18 @@ describe('SessionCard', () => {
     const user = userEvent.setup()
     render(<SessionCard session={baseSession} onDelete={vi.fn()} />)
 
-    expect(screen.queryByText('Tailored Resume')).not.toBeInTheDocument()
+    expect(screen.queryByText('Honed Resume')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /expand/i }))
-    expect(screen.getByText('Tailored Resume')).toBeInTheDocument()
+    expect(screen.getByText('Honed Resume')).toBeInTheDocument()
     expect(screen.getByText(/Senior Software Engineer with React and TypeScript expertise/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /collapse/i }))
-    expect(screen.queryByText('Tailored Resume')).not.toBeInTheDocument()
+    expect(screen.queryByText('Honed Resume')).not.toBeInTheDocument()
   })
 
   it('shows correct status badge colors', () => {
-    const statuses: { status: TailoringSession['status']; color: string }[] = [
+    const statuses: { status: HoningSession['status']; color: string }[] = [
       { status: 'completed', color: 'bg-green-100' },
       { status: 'failed', color: 'bg-red-100' },
       { status: 'processing', color: 'bg-yellow-100' },

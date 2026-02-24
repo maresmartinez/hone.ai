@@ -1,4 +1,4 @@
-class ResumeTailorService
+class ResumeHoneService
   def initialize(session)
     @session = session
   end
@@ -12,7 +12,7 @@ class ResumeTailorService
     )
 
     @session.update!(
-      tailored_resume: result,
+      honed_resume: result,
       status: :completed
     )
 
